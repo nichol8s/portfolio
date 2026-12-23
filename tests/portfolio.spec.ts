@@ -279,3 +279,52 @@ for (const width of [1440, 390]) {
     expect(errors).toEqual([]);
   });
 }
+
+test("JARVIS is the second flagship project and Conditioning System is removed", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 960 });
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+
+  await page.goto("/");
+  await expect(page.locator(".intro-loader")).toBeHidden({ timeout: 9000 });
+
+  // Conditioning System must not appear anywhere in the rendered page
+  const pageText = await page.textContent("body");
+  expect(pageText).not.toMatch(/conditioning system/i);
+
+  // Preferred flagship order in the showcase
+  const titles = await page.locator(".project-slide .project-info h3").allTextContents();
+  expect(titles).toEqual([
+    "ModelFlow",
+    "JARVIS",
+    "E-Learning Engagement Detection System",
+    "EcoDrive Rewards",
+  ]);
+
+  // Verify secondary archive order starts with Radiology Report Generation and Machining Fault Detection
+  const archiveTitles = await page.locator(".archive-row .archive-title").allTextContents();
+  expect(archiveTitles.slice(0, 2)).toEqual([
+    "Radiology Report Generation",
+    "Machining Fault Detection",
+  ]);
+  expect(archiveTitles.join(" ")).not.toMatch(/conditioning/i);
+
+  // Open JARVIS project modal and verify reactor visual, flow, roadmap separation & GitHub URL
+  const jarvisTrigger = page.locator(".project-slide").nth(1).locator(".art-button");
+  await jarvisTrigger.scrollIntoViewIfNeeded();
+  await jarvisTrigger.click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog.locator("#dialog-title")).toHaveText("JARVIS");
+  await expect(dialog.locator(".jarvis-reactor")).toBeVisible();
+  await expect(dialog.locator(".arch-flow-step")).toHaveCount(6);
+  await expect(dialog.locator(".dialog-roadmap-section")).toBeVisible();
+  await expect(dialog.getByRole("link", { name: /View on GitHub/ })).toHaveAttribute(
+    "href",
+    "https://github.com/nichol8s/JARVIS"
+  );
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  expect(errors).toEqual([]);
+});

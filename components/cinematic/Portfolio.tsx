@@ -497,7 +497,7 @@ export default function Portfolio() {
                         <p>{item.shortDesc}</p>
                         {item.achievement && (
                           <span className="award">
-                            ✦ {item.number === "03" ? "National runner-up · Srishti 2025" : item.achievement}
+                            ✦ {item.visualKind === "ecodrive" ? "National runner-up · Srishti 2025" : item.achievement}
                           </span>
                         )}
                         <div className="project-tech">{item.tech.slice(0, 4).join(" / ")}</div>
@@ -646,8 +646,10 @@ export default function Portfolio() {
             </button>
             <span className="eyebrow">{project.number} / {project.category}</span>
             <h2 id="dialog-title">{project.displayTitle}</h2>
+            {project.subtitle && <p className="dialog-subtitle">{project.subtitle}</p>}
             {project.achievement && <p className="award">✦ {project.achievement}</p>}
             <p className="dialog-intro">{project.shortDesc}</p>
+            {project.statusNote && <p className="dialog-status-note">{project.statusNote}</p>}
 
             <div className="dialog-visual">
               <ProjectVisual project={project} compact />
@@ -675,15 +677,57 @@ export default function Portfolio() {
               </div>
             )}
 
+            {project.architectureFlow && project.architectureFlow.length > 0 && (
+              <div className="dialog-arch-section">
+                <h3>System architecture flow</h3>
+                <ol className="arch-flow-grid">
+                  {project.architectureFlow.map((stage, idx) => (
+                    <li key={stage.step} className="arch-flow-step">
+                      <span className="arch-flow-num">0{idx + 1}</span>
+                      <strong>{stage.step}</strong>
+                      <p>{stage.detail}</p>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+
             {project.features.length > 0 && (
               <>
-                <h3>Key capabilities</h3>
+                <h3>Implemented capabilities</h3>
                 <ul>
                   {project.features.map((feature) => (
                     <li key={feature}>{feature}</li>
                   ))}
                 </ul>
               </>
+            )}
+
+            {project.challenges && project.challenges.length > 0 && (
+              <div className="dialog-challenges-section">
+                <h3>Engineering challenges &amp; solutions</h3>
+                <div className="challenge-grid">
+                  {project.challenges.map((item) => (
+                    <div key={item.challenge} className="challenge-card">
+                      <span className="challenge-label">Challenge</span>
+                      <strong>{item.challenge}</strong>
+                      <span className="challenge-label is-solution">Solution</span>
+                      <p>{item.solution}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {project.roadmap && project.roadmap.length > 0 && (
+              <div className="dialog-roadmap-section">
+                <h3>Planned / future development</h3>
+                <ul className="roadmap-list">
+                  {project.roadmap.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
             )}
 
             {project.tech.length > 0 && (

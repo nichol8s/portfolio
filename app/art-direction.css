@@ -1711,9 +1711,314 @@ h2, .hero-role, .loader-greeting, .loader-finale-word { color: var(--text); text
 .project-art, .project-dialog { border-radius: 24px; border-color: #29291F; box-shadow: inset 0 1px 0 rgba(255, 251, 224, 0.05), 0 24px 60px rgba(0, 0, 0, 0.5); }
 .project-open, .dialog-close { border-radius: 999px; }
 .kind-modelflow { --proj-accent: #F5E642 !important; background: radial-gradient(ellipse at 48% 42%, #1C1B0F, #070706 76%); }
-.kind-engagement { --proj-accent: #FFF45C !important; background: radial-gradient(ellipse at 60% 38%, #1A1A12, #070706 76%); }
-.kind-ecodrive { --proj-accent: #FFB52E !important; background: radial-gradient(ellipse at 40% 58%, #1E170B, #080705 76%); }
+.kind-jarvis { --proj-accent: #FFF45C !important; background: radial-gradient(ellipse at 50% 48%, #222010, #050505 78%); }
+.kind-engagement { --proj-accent: #FFB52E !important; background: radial-gradient(ellipse at 60% 38%, #1A1A12, #070706 76%); }
+.kind-ecodrive { --proj-accent: #B88A24 !important; background: radial-gradient(ellipse at 40% 58%, #1E170B, #080705 76%); }
 .kind-machining { --proj-accent: #B88A24 !important; background: radial-gradient(ellipse at 54% 48%, #1A150B, #070706 76%); }
+
+/* --- Custom JARVIS AI Reactor Visualization --- */
+.jarvis-reactor {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 900px;
+  cursor: pointer;
+}
+
+.jarvis-svg {
+  width: 100%;
+  height: auto;
+  max-height: 296px;
+  display: block;
+  overflow: visible;
+  transform: translate3d(var(--jx, 0px), var(--jy, 0px), 0) rotateX(var(--jrx, 0deg)) rotateY(var(--jry, 0deg));
+  transition: transform 0.25s ease-out;
+  will-change: transform;
+}
+
+.jarvis-reactor.is-compact .jarvis-svg {
+  max-height: 224px;
+}
+
+.jv-ambient {
+  opacity: 0.72;
+  animation: jv-breathe 4.4s ease-in-out infinite;
+}
+
+.jv-core-halo {
+  animation: jv-breathe 2.8s ease-in-out infinite;
+}
+
+.jv-core-heart {
+  animation: jv-breathe 2s ease-in-out infinite reverse;
+}
+
+.jv-core-title {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  fill: #FFFBE0;
+}
+
+.jv-core-sub {
+  font-family: var(--font-mono), monospace;
+  font-size: 5.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  fill: #F5E642;
+}
+
+.jv-node-label {
+  font-family: var(--font-mono), monospace;
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  fill: #DCDCD2;
+}
+
+.jv-node-dot {
+  animation: jv-node-blink 2.4s ease-in-out infinite;
+}
+
+.jv-meta-text {
+  font-family: var(--font-mono), monospace;
+  font-size: 7px;
+  letter-spacing: 0.14em;
+  fill: #8E8E85;
+}
+
+.jv-ring {
+  transform-box: view-box;
+  opacity: 0.3;
+  transition: opacity 0.6s ease;
+}
+
+.jarvis-reactor.is-active .jv-ring {
+  opacity: 1;
+}
+
+.jarvis-reactor.is-active .jv-ring-outer {
+  animation: jv-spin-cw 34s linear infinite;
+}
+
+.jarvis-reactor.is-active .jv-ring-mid {
+  animation: jv-spin-ccw 22s linear infinite;
+}
+
+.jarvis-reactor.is-active .jv-ring-inner {
+  animation: jv-spin-cw 14s linear infinite;
+}
+
+.jv-pulse-line {
+  animation: jv-flow 2.8s linear infinite;
+}
+
+.jv-wave-bar {
+  fill: #F5E642;
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0.85;
+}
+
+.jarvis-reactor.is-active .jv-wave-bar {
+  animation: jv-wave 1.15s ease-in-out infinite alternate;
+}
+
+.jarvis-reactor:hover .jv-wave-bar,
+.jarvis-reactor.is-surging .jv-wave-bar {
+  fill: #FFF45C;
+  animation-duration: 0.6s;
+}
+
+.jv-surge-ring {
+  opacity: 0;
+  transform: scale(0.9);
+  pointer-events: none;
+}
+
+.jarvis-reactor.is-surging .jv-surge-ring {
+  animation: jv-surge 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes jv-spin-cw {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes jv-spin-ccw {
+  to { transform: rotate(-360deg); }
+}
+
+@keyframes jv-breathe {
+  0%, 100% { opacity: 0.62; }
+  50% { opacity: 1; }
+}
+
+@keyframes jv-flow {
+  from { stroke-dashoffset: 102; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes jv-wave {
+  0% { transform: scaleY(0.32); opacity: 0.52; }
+  100% { transform: scaleY(1.22); opacity: 1; }
+}
+
+@keyframes jv-node-blink {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+@keyframes jv-surge {
+  0% { transform: scale(0.95); opacity: 0.85; }
+  100% { transform: scale(2.85); opacity: 0; }
+}
+
+/* --- Rich Case-Study Modal Sections (JARVIS & Future Flagships) --- */
+.dialog-subtitle {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 15px;
+  color: #F5E642 !important;
+  margin: -4px 0 12px !important;
+  letter-spacing: -0.01em;
+}
+
+.dialog-status-note {
+  font-family: var(--font-mono), monospace !important;
+  font-size: 10.5px !important;
+  letter-spacing: 0.04em;
+  color: #A3A39A !important;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid #29291F;
+  background: rgba(20, 20, 16, 0.72);
+  margin: -4px 0 20px !important;
+}
+
+.arch-flow-grid {
+  list-style: none;
+  padding: 0 !important;
+  margin: 0 0 8px !important;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.arch-flow-step {
+  padding: 14px 16px;
+  border-radius: var(--radius-inner);
+  border: 1px solid #29291F;
+  background: rgba(20, 20, 16, 0.74);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.arch-flow-num {
+  font-family: var(--font-mono), monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  color: #F5E642;
+}
+
+.arch-flow-step strong {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #F4F3EC;
+}
+
+.arch-flow-step p {
+  font-size: 12px !important;
+  line-height: 1.55 !important;
+  color: #A3A39A !important;
+  margin: 0 !important;
+}
+
+.challenge-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.challenge-card {
+  padding: 16px 18px;
+  border-radius: var(--radius-inner);
+  border: 1px solid #29291F;
+  background: rgba(12, 12, 11, 0.8);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.challenge-label {
+  font-family: var(--font-mono), monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8E8E85;
+}
+
+.challenge-label.is-solution {
+  color: #F5E642;
+  margin-top: 6px;
+}
+
+.challenge-card strong {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #F4F3EC;
+  line-height: 1.4;
+}
+
+.challenge-card p {
+  font-size: 12.5px !important;
+  line-height: 1.6 !important;
+  color: #A3A39A !important;
+  margin: 0 !important;
+}
+
+.dialog-roadmap-section {
+  margin-top: 24px;
+  padding: 18px 20px;
+  border-radius: var(--radius-inner);
+  border: 1px dashed #3A3828;
+  background: rgba(12, 12, 11, 0.55);
+}
+
+.dialog-roadmap-section h3 {
+  margin-top: 0 !important;
+  color: #BDBCB2 !important;
+}
+
+.roadmap-list {
+  color: #A3A39A !important;
+  font-size: 13px !important;
+}
+
+@media (max-width: 767px) {
+  .arch-flow-grid,
+  .challenge-grid {
+    grid-template-columns: 1fr;
+  }
+  .jv-meta-text {
+    font-size: 6.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portfolio:not(.has-force-motion) .jv-ring,
+  .portfolio:not(.has-force-motion) .jv-pulse-line,
+  .portfolio:not(.has-force-motion) .jv-wave-bar,
+  .portfolio:not(.has-force-motion) .jv-ambient,
+  .portfolio:not(.has-force-motion) .jv-core-halo,
+  .portfolio:not(.has-force-motion) .jv-core-heart,
+  .portfolio:not(.has-force-motion) .jv-node-dot {
+    animation: none !important;
+    opacity: 0.9 !important;
+  }
+}
 .arch-label-sm { fill: #F4F3EC; }
 .arch-label-xs { fill: #A3A39A; }
 .award { color: #E2D48E; }
