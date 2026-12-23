@@ -1,0 +1,201 @@
+import { test, expect } from "@playwright/test";
+
+const VIEWPORTS = [360, 390, 430, 768, 1024, 1440, 1920];
+const SECTIONS = ["home", "about", "education", "expertise", "projects", "contact"];
+
+test("cinematic intro loader reveals hero cleanly and does not trap users", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 960 });
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+
+  await page.goto("/");
+  const loader = page.locator(".intro-loader");
+  // Capture early loader frame if still visible
+  if (await loader.isVisible().catch(() => false)) {
+    await page.waitForTimeout(350);
+    await page.screenshot({ path: "test-results/screenshots/1440-loader.png" });
+  }
+  await expect(loader).toBeHidden({ timeout: 9000 });
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.locator(".sculpture canvas")).toBeVisible();
+  await page.waitForTimeout(700);
+  await page.screenshot({ path: "test-results/screenshots/1440-home.png" });
+  expect(errors).toEqual([]);
+});
+
+for (const width of VIEWPORTS) {
+  test(`layout, overflow, and navigation at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width < 768 ? 844 : 960 });
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+
+    await page.addInitScript(() => {
+      try { sessionStorage.setItem("nb-portfolio-intro-seen-v1", "1"); } catch {}
+    });
+
+    await page.goto("/");
+    await expect(page.locator(".intro-loader")).toBeHidden({ timeout: 9000 });
+    await expect(page.locator(".sculpture canvas")).toBeVisible();
+    await page.waitForTimeout(900);
+
+    for (const id of SECTIONS) {
+      await page.locator(`#${id}`).scrollIntoViewIfNeeded();
+      await page.waitForTimeout(550);
+      const noOverflow = await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth + 1
+      );
+      expect(noOverflow, `Horizontal overflow at ${width}px in #${id}`).toBe(true);
+
+      const section = page.locator(`#${id}`);
+      await expect(section).toBeVisible();
+
+      if (width === 390 || width === 1440) {
+        if (["home", "education", "expertise", "projects", "contact"].includes(id)) {
+          await page.screenshot({ path: `test-results/screenshots/${width}-${id}.png` });
+        }
+      }
+    }
+
+    await page.getByRole("link", { name: "Back to top", exact: true }).click();
+    await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 6000 }).toBeLessThan(20);
+
+    if (width < 768) {
+      await page.getByRole("button", { name: "Open menu", exact: true }).click();
+      await page
+        .getByRole("navigation", { name: "Mobile navigation", exact: true })
+        .getByRole("link", { name: /Expertise/ })
+        .click();
+      await expect(page.getByRole("button", { name: "Open menu", exact: true })).toBeVisible();
+    } else {
+      await page
+        .getByRole("navigation", { name: "Main navigation", exact: true })
+        .getByRole("link", { name: "Expertise", exact: true })
+        .click();
+    }
+
+    await page.getByRole("button", { name: /02.*Data science/ }).click();
+    await expect(page.locator("#capability-1")).toBeVisible();
+    await expect(page.locator("#capability-0")).toBeHidden();
+    expect(errors).toEqual([]);
+  });
+}
+
+test("academic journey timeline expands interactively", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await page.addInitScript(() => {
+    try { sessionStorage.setItem("nb-portfolio-intro-seen-v1", "1"); } catch {}
+  });
+  await page.goto("/");
+  await expect(page.locator(".intro-loader")).toBeHidden({ timeout: 9000 });
+  await page.locator("#education").scrollIntoViewIfNeeded();
+  await page.waitForTimeout(500);
+  await expect(page.locator("#edu-detail-btech")).toBeVisible();
+  await page.getByRole("button", { name: /Data Analytics Professional/ }).click();
+  await expect(page.locator("#edu-detail-current")).toBeVisible();
+  await expect(page.locator("#edu-detail-btech")).toBeHidden();
+});
+
+test("all project dialogs, keyboard focus, verified links, and resume", async ({ page, request }) => {
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await page.addInitScript(() => {
+    try { sessionStorage.setItem("nb-portfolio-intro-seen-v1", "1"); } catch {}
+  });
+  await page.goto("/");
+  await expect(page.locator(".intro-loader")).toBeHidden({ timeout: 9000 });
+
+  const triggers = page.locator(".art-button, .archive-row");
+  const count = await triggers.count();
+  expect(count).toBe(9);
+
+  for (let index = 0; index < count; index++) {
+    const trigger = triggers.nth(index);
+    await trigger.scrollIntoViewIfNeeded();
+    await trigger.click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(page.locator("#dialog-title")).not.toBeEmpty();
+    if (index === 0) {
+      await page.waitForTimeout(400);
+      await page.screenshot({ path: "test-results/screenshots/1440-dialog-modelflow.png" });
+    }
+    await page.keyboard.press("Tab");
+    expect(await page.evaluate(() => !!document.activeElement?.closest("dialog"))).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toBeHidden();
+    await expect(trigger).toBeFocused();
+  }
+
+  await expect(page.locator(".contact-cta-btn")).toHaveAttribute("href", "mailto:nikhil080305@gmail.com");
+  const resume = await request.get("/resume.pdf");
+  expect(resume.ok()).toBe(true);
+  expect(resume.headers()["content-type"]).toContain("application/pdf");
+});
+
+test("continuous neural network motion, pause/resume, and reversible scrolling", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await page.addInitScript(() => {
+    try { sessionStorage.setItem("nb-portfolio-intro-seen-v1", "1"); } catch {}
+  });
+  await page.goto("/");
+  await expect(page.locator(".intro-loader")).toBeHidden({ timeout: 9000 });
+  const canvas = page.locator(".sculpture canvas");
+  await expect(canvas).toBeVisible();
+  await page.waitForTimeout(1000);
+
+  const first = await canvas.screenshot();
+  await page.waitForTimeout(700);
+  const second = await canvas.screenshot();
+  expect(first.equals(second)).toBe(false);
+
+  await page.getByRole("button", { name: "Pause ambient animation" }).click();
+  await page.waitForTimeout(450);
+  const paused = await canvas.screenshot();
+  await page.waitForTimeout(650);
+  expect(paused.equals(await canvas.screenshot())).toBe(true);
+
+  await page.getByRole("button", { name: "Play ambient animation" }).click();
+  await page.waitForTimeout(550);
+  expect(paused.equals(await canvas.screenshot())).toBe(false);
+
+  await page.evaluate(() => window.scrollTo({ top: 520, behavior: "instant" }));
+  await page.waitForTimeout(700);
+  const scrolled = await page.locator(".hero-line-1").evaluate((node) => getComputedStyle(node).transform);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await page.waitForTimeout(700);
+  const reversed = await page.locator(".hero-line-1").evaluate((node) => getComputedStyle(node).transform);
+  expect(scrolled).not.toBe(reversed);
+});
+
+test("reduced motion bypasses loader and remains static and readable", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await page.goto("/");
+  await expect(page.locator(".intro-loader")).toBeHidden({ timeout: 3000 });
+  await expect(page.locator(".sculpture canvas")).toBeVisible();
+  await page.waitForTimeout(600);
+  const first = await page.locator(".sculpture canvas").screenshot();
+  await page.waitForTimeout(600);
+  expect(first.equals(await page.locator(".sculpture canvas").screenshot())).toBe(true);
+  await page.locator("#contact").scrollIntoViewIfNeeded();
+  await expect(page.locator("#contact h2")).toBeVisible();
+  expect(
+    await page.locator("#contact .contact-line-1").first().evaluate((node) => getComputedStyle(node).transform)
+  ).toBe("none");
+});
+
+test("WebGL failure shows SVG neural fallback and leaves content usable", async ({ page }) => {
+  await page.addInitScript(() => {
+    try { sessionStorage.setItem("nb-portfolio-intro-seen-v1", "1"); } catch {}
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...args: unknown[]) {
+      if (type === "webgl" || type === "webgl2" || type === "experimental-webgl") return null;
+      return original.apply(this, [type, ...args] as Parameters<typeof original>);
+    } as typeof original;
+  });
+  await page.goto("/");
+  await expect(page.locator(".intro-loader")).toBeHidden({ timeout: 9000 });
+  await expect(page.locator(".sculpture-fallback")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await page.getByRole("link", { name: "Explore work", exact: true }).click();
+  await page.getByRole("button", { name: /Explore AI Model Generation/ }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+});

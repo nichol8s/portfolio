@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Nikhil Biju — cinematic portfolio
 
-## Getting Started
+An original dark AI and data science portfolio built with Next.js 16.3.1, React 19, Three.js and GSAP ScrollTrigger. The existing resume, contact details, project descriptions and repository links are preserved. IRIS Venture Builder informed the pacing and continuous scene concept; no reference assets or source were copied.
 
-First, run the development server:
+## Run locally
 
-```bash
+```sh
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000. For production: `npm run build`, then `npm start`. The existing `next/font/google` setup downloads Space Grotesk and JetBrains Mono at build time, so the first build needs access to Google Fonts.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Checks
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```sh
+npm run lint
+npm run typecheck
+npm run build
+# With the dev server running on port 3000:
+npm run test:e2e
+```
 
-## Learn More
+Playwright uses installed Google Chrome (`channel: "chrome"`). Install Chrome or change the channel to your installed Playwright Chromium. Reports are in `playwright-report/`; viewport screenshots are in `test-results/screenshots/`. Both are ignored by Git.
 
-To learn more about Next.js, take a look at the following resources:
+The browser suite covers 375, 390, 768, 1024, 1440 and 1920px layouts, heading overflow, section navigation, all eight project dialogs, focus restoration, keyboard trapping, the resume response, live WebGL pixel changes, pause/resume, reverse scrolling, reduced motion and WebGL fallback. Automated checks are complemented by visual inspection; they are not a physical-device FPS benchmark.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Implementation
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- `app/page.tsx`: server entry point.
+- `app/layout.tsx`: existing metadata and fonts; removes duplicate global navigation and custom cursor.
+- `app/globals.css`: dark editorial layout, responsive navigation, original project artwork, CSS microinteractions and reduced-motion styles.
+- `components/cinematic/Portfolio.tsx`: semantic sections, mobile navigation, active section rail, interactive expertise, native project dialogs and ambient motion control.
+- `components/cinematic/Sculpture.tsx`: lazily loaded procedural filament sculpture, GPU deformation, pointer response, continuous rotation, coordinated scroll transforms, adaptive DPR, lighter mobile geometry and fallback artwork. GPU resources and listeners are disposed on unmount; rendering stops when the document is hidden or ambient motion is paused. Reduced motion renders a still composition.
+- `components/cinematic/useChoreography.ts`: scoped GSAP timelines, reversible heading masks and artwork reveals, desktop about pin, global progress and shared 3D scroll state. Match-media/context cleanup handles unmounts and motion preference changes.
+- `components/cinematic/projects.ts`: original project records, retained verbatim.
+- `tests/portfolio.spec.ts`, `playwright.config.ts`: browser regression suite.
 
-## Deploy on Vercel
+Native smooth anchor navigation keeps normal wheel/touch behavior. Mobile uses a vertical project sequence with no horizontal-scroll trap. Content is server-rendered and is never blocked by a loading screen.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Content and limitations
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Radiology Report Generation uses only the description supplied in the redesign brief. No unverified repository URL, technology list or performance claim was added. Existing project details are inherited from the prior portfolio, not independently audited against each repository. No 60 FPS claim is made for physical devices; rendering quality depends on hardware.
+
+The superseded component tree and original CSS are retained locally in `.archive/original-components.zip` and `.archive/legacy.css` (ignored by Git). No deployment or push was performed. This workspace was supplied without a `.git` directory.

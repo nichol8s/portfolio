@@ -1,17 +1,24 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
+import { Sora, Inter, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
-import CustomCursor from "@/components/interactions/CustomCursor";
-import PageIndicator from "@/components/navigation/PageIndicator";
+import "./art-direction.css";
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space",
+const sora = Sora({
+  variable: "--font-display",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const inter = Inter({
+  variable: "--font-body",
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600"],
+});
+
+const ibmPlexMono = IBM_Plex_Mono({
   variable: "--font-mono",
   subsets: ["latin"],
+  weight: ["400", "500", "600"],
 });
 
 export const metadata: Metadata = {
@@ -27,11 +34,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${spaceGrotesk.variable} ${jetbrainsMono.variable}`}
+      className={`${sora.variable} ${inter.variable} ${ibmPlexMono.variable}`}
     >
-      <body className="font-sans bg-charcoal-900 text-white antialiased overflow-x-hidden selection:bg-cyan-500/30 selection:text-white">
-        <CustomCursor />
-        <PageIndicator />
+      <body className="font-sans bg-[#030807] text-[#F1F7F3] antialiased overflow-x-hidden selection:bg-[#00B86B]/40 selection:text-[#F1F7F3]">
         {children}
       </body>
     </html>
