@@ -97,21 +97,25 @@ export default function SectionRail({ sections, active, scene }: SectionRailProp
         mobilePillRef.current.classList.toggle("is-visible", window.scrollY > 140);
       }
 
-      // Accurate active section tracking including pinned Hero & horizontal Projects stage
-      const probeY = window.innerHeight * 0.38;
+      // Accurate active section tracking including pinned Hero, horizontal Projects stage, & bottom edge
+      const probeY = window.innerHeight * 0.36;
       let currentId = lastCheckedActive;
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const el = document.getElementById(sections[i].id);
-        if (!el) continue;
-        const rect = el.getBoundingClientRect();
-        // Check ancestor pin spacer if element is pinned inside GSAP wrapper
-        const parent = el.parentElement;
-        const effectiveTop = parent?.classList.contains("pin-spacer")
-          ? parent.getBoundingClientRect().top
-          : rect.top;
-        if (effectiveTop <= probeY) {
-          currentId = sections[i].id;
-          break;
+      if (maxScroll > 1 && window.scrollY >= maxScroll - 24) {
+        currentId = sections[sections.length - 1].id;
+      } else {
+        for (let i = sections.length - 1; i >= 0; i--) {
+          const el = document.getElementById(sections[i].id);
+          if (!el) continue;
+          const rect = el.getBoundingClientRect();
+          // Check ancestor pin spacer if element is pinned inside GSAP wrapper
+          const parent = el.parentElement;
+          const effectiveTop = parent?.classList.contains("pin-spacer")
+            ? parent.getBoundingClientRect().top
+            : rect.top;
+          if (effectiveTop <= probeY) {
+            currentId = sections[i].id;
+            break;
+          }
         }
       }
       if (currentId !== lastCheckedActive) {

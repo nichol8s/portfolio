@@ -357,7 +357,7 @@ export default function NeuralNetworkScene({
             pts.push(new THREE.Vector3(Math.cos(t) * radius, Math.sin(t) * radius * 0.85, wave));
           }
           const curve = new THREE.CatmullRomCurve3(pts, true);
-          const geo = new THREE.TubeGeometry(curve, isMobile ? 72 : 112, o % 2 === 0 ? 0.011 : 0.007, 4, true);
+          const geo = new THREE.TubeGeometry(curve, isMobile ? 56 : 112, o % 2 === 0 ? 0.011 : 0.007, isMobile ? 3 : 4, true);
           const mat = new THREE.MeshBasicMaterial({
             color: o % 2 === 0 ? "#B88A24" : "#4A3C19",
             transparent: true,
