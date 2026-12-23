@@ -27,7 +27,7 @@ function curvePoint(t: number) {
 }
 
 /**
- * Interactive curved neon-green navigation rail synchronized with scroll progress,
+ * Interactive curved plasma-yellow navigation rail synchronized with scroll progress,
  * scroll velocity glow, pinned/horizontal sequences, and section arrival pulses.
  */
 export default function SectionRail({ sections, active, scene }: SectionRailProps) {

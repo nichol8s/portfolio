@@ -3,8 +3,8 @@
 import { useEffect, useRef, type RefObject } from "react";
 import type { SceneState } from "./useChoreography";
 
-const ACCENT_HEX = ["#39FF88", "#16C76B", "#00FF9C", "#A3FF12"];
-const SECONDARY_HEX = ["#00FF9C", "#A3FF12", "#39FF88", "#C4FFD9"];
+const ACCENT_HEX = ["#F5E642", "#FFB52E", "#FFF45C", "#B88A24"];
+const SECONDARY_HEX = ["#FFF45C", "#F5E642", "#FFB52E", "#FFFBE0"];
 
 /**
  * High-impact persistent WebGL 3D Neural Network & AI Core.
@@ -71,27 +71,27 @@ export default function NeuralNetworkScene({
         const isLowPower =
           isMobile && ((nav.deviceMemory ?? 8) <= 4 || (nav.hardwareConcurrency ?? 8) <= 4);
 
-        // Crisp luminous radial sprite texture (white-green core with soft emerald falloff)
+        // Crisp luminous radial sprite texture (white-yellow plasma core with burnished falloff)
         const glowCanvas = document.createElement("canvas");
         glowCanvas.width = 64;
         glowCanvas.height = 64;
         const gctx = glowCanvas.getContext("2d");
         if (gctx) {
           const grad = gctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-          grad.addColorStop(0, "rgba(220,255,235,1)");
-          grad.addColorStop(0.2, "rgba(196,255,217,0.92)");
-          grad.addColorStop(0.48, "rgba(57,255,136,0.28)");
-          grad.addColorStop(1, "rgba(0,143,80,0)");
+          grad.addColorStop(0, "rgba(255, 251, 224, 1)");
+          grad.addColorStop(0.2, "rgba(255, 244, 92, 0.88)");
+          grad.addColorStop(0.48, "rgba(245, 230, 66, 0.24)");
+          grad.addColorStop(1, "rgba(184, 138, 36, 0)");
           gctx.fillStyle = grad;
           gctx.fillRect(0, 0, 64, 64);
         }
         const glowTexture = new THREE.CanvasTexture(glowCanvas);
 
-        // --- Central Living Emerald AI Reactor Core ---
+        // --- Central Living Plasma-Yellow AI Reactor Core ---
         const coreGroup = new THREE.Group();
         rootGroup.add(coreGroup);
 
-        // 1. Emissive inner reactor sphere (custom GLSL: #D4FFE5 core -> #39FF88 plasma -> #00FF75 Fresnel)
+        // 1. Emissive inner reactor sphere (custom GLSL: #FFFBE0 core -> #F5E642 plasma -> #B88A24 Fresnel)
         const innerCoreGeo = new THREE.SphereGeometry(
           0.62,
           isMobile ? 24 : 40,
@@ -100,9 +100,9 @@ export default function NeuralNetworkScene({
         const coreUniforms = {
           uTime: { value: 0 },
           uEnergy: { value: 0 },
-          uCenter: { value: new THREE.Color("#D4FFE5") },
-          uMid: { value: new THREE.Color("#39FF88") },
-          uOuter: { value: new THREE.Color("#00FF75") },
+          uCenter: { value: new THREE.Color("#FFFBE0") },
+          uMid: { value: new THREE.Color("#F5E642") },
+          uOuter: { value: new THREE.Color("#B88A24") },
         };
         const innerCoreMat = new THREE.ShaderMaterial({
           uniforms: coreUniforms,
@@ -163,8 +163,8 @@ export default function NeuralNetworkScene({
         );
         const shellUniforms = {
           uEnergy: { value: 0 },
-          uColor: { value: new THREE.Color("#39FF88") },
-          uRim: { value: new THREE.Color("#00FF75") },
+          uColor: { value: new THREE.Color("#F5E642") },
+          uRim: { value: new THREE.Color("#FFB52E") },
         };
         const shellMat = new THREE.ShaderMaterial({
           uniforms: shellUniforms,
@@ -200,18 +200,18 @@ export default function NeuralNetworkScene({
         });
         coreGroup.add(new THREE.Mesh(shellGeo, shellMat));
 
-        // 3. Controlled selective bloom halo sprite (tight emerald core falloff, no foggy blob)
+        // 3. Controlled selective bloom halo sprite (tight plasma core falloff, no foggy blob)
         const haloCanvas = document.createElement("canvas");
         haloCanvas.width = 128;
         haloCanvas.height = 128;
         const hctx = haloCanvas.getContext("2d");
         if (hctx) {
           const hg = hctx.createRadialGradient(64, 64, 4, 64, 64, 64);
-          hg.addColorStop(0, "rgba(212, 255, 229, 0.72)");
-          hg.addColorStop(0.18, "rgba(57, 255, 136, 0.42)");
-          hg.addColorStop(0.42, "rgba(0, 255, 117, 0.14)");
-          hg.addColorStop(0.72, "rgba(0, 143, 80, 0.03)");
-          hg.addColorStop(1, "rgba(0, 143, 80, 0)");
+          hg.addColorStop(0, "rgba(255, 251, 224, 0.68)");
+          hg.addColorStop(0.18, "rgba(245, 230, 66, 0.36)");
+          hg.addColorStop(0.42, "rgba(255, 181, 46, 0.12)");
+          hg.addColorStop(0.72, "rgba(184, 138, 36, 0.03)");
+          hg.addColorStop(1, "rgba(184, 138, 36, 0)");
           hctx.fillStyle = hg;
           hctx.fillRect(0, 0, 128, 128);
         }
@@ -230,10 +230,10 @@ export default function NeuralNetworkScene({
         // 4. Glowing wireframe shells + luminous vertex intersection nodes
         const wireGeo = new THREE.IcosahedronGeometry(0.84, 1);
         const wireMat = new THREE.MeshBasicMaterial({
-          color: "#39FF88",
+          color: "#F5E642",
           wireframe: true,
           transparent: true,
-          opacity: 0.62,
+          opacity: 0.56,
           blending: THREE.AdditiveBlending,
           depthWrite: false,
         });
@@ -260,11 +260,11 @@ export default function NeuralNetworkScene({
         const wireVertsGeo = new THREE.BufferGeometry();
         wireVertsGeo.setAttribute("position", new THREE.BufferAttribute(vertexArr, 3));
         const wireVertsMat = new THREE.PointsMaterial({
-          color: "#D4FFE5",
-          size: isMobile ? 0.16 : 0.18,
+          color: "#FFFBE0",
+          size: isMobile ? 0.15 : 0.17,
           map: glowTexture,
           transparent: true,
-          opacity: 0.92,
+          opacity: 0.9,
           blending: THREE.AdditiveBlending,
           depthWrite: false,
           sizeAttenuation: true,
@@ -274,10 +274,10 @@ export default function NeuralNetworkScene({
 
         const outerWireGeo = new THREE.IcosahedronGeometry(1.18, 1);
         const outerWireMat = new THREE.MeshBasicMaterial({
-          color: "#16C76B",
+          color: "#B88A24",
           wireframe: true,
           transparent: true,
-          opacity: 0.3,
+          opacity: 0.28,
           blending: THREE.AdditiveBlending,
           depthWrite: false,
         });
@@ -288,7 +288,7 @@ export default function NeuralNetworkScene({
         const ambientWaveGeo = new THREE.RingGeometry(0.76, 0.81, isMobile ? 48 : 72);
         const ambientWaves = [0, 0.5].map((phase) => {
           const mat = new THREE.MeshBasicMaterial({
-            color: "#39FF88",
+            color: "#F5E642",
             side: THREE.DoubleSide,
             transparent: true,
             opacity: 0,
@@ -303,7 +303,7 @@ export default function NeuralNetworkScene({
         // Expanding shockwave ring triggered on discipline change, click, or touch
         const shockGeo = new THREE.RingGeometry(0.88, 1.0, isMobile ? 48 : 72);
         const shockMat = new THREE.MeshBasicMaterial({
-          color: "#00FF9C",
+          color: "#FFF45C",
           side: THREE.DoubleSide,
           transparent: true,
           opacity: 0,
@@ -317,7 +317,7 @@ export default function NeuralNetworkScene({
         // Secondary click/tap pointer ripple ring positioned where user clicked/tapped
         const clickRippleGeo = new THREE.RingGeometry(0.22, 0.28, isMobile ? 36 : 48);
         const clickRippleMat = new THREE.MeshBasicMaterial({
-          color: "#A3FF12",
+          color: "#FFB52E",
           side: THREE.DoubleSide,
           transparent: true,
           opacity: 0,
@@ -348,7 +348,7 @@ export default function NeuralNetworkScene({
           const curve = new THREE.CatmullRomCurve3(pts, true);
           const geo = new THREE.TubeGeometry(curve, isMobile ? 72 : 112, o % 2 === 0 ? 0.011 : 0.007, 4, true);
           const mat = new THREE.MeshBasicMaterial({
-            color: o % 2 === 0 ? "#16C76B" : "#008F50",
+            color: o % 2 === 0 ? "#B88A24" : "#4A3C19",
             transparent: true,
             opacity: o % 2 === 0 ? 0.34 : 0.22,
             blending: THREE.AdditiveBlending,
@@ -369,10 +369,10 @@ export default function NeuralNetworkScene({
         (isMobile ? [2.9, 4.1] : [3.4, 4.8, 6.4]).forEach((r, idx) => {
           const rGeo = new THREE.RingGeometry(r - 0.01, r + 0.01, isMobile ? 72 : 128);
           const rMat = new THREE.MeshBasicMaterial({
-            color: idx === 1 ? "#39FF88" : idx === 0 ? "#16C76B" : "#008F50",
+            color: idx === 1 ? "#F5E642" : idx === 0 ? "#B88A24" : "#4A3C19",
             side: THREE.DoubleSide,
             transparent: true,
-            opacity: idx === 0 ? 0.14 : idx === 1 ? 0.1 : 0.065,
+            opacity: idx === 0 ? 0.14 : idx === 1 ? 0.09 : 0.06,
             blending: THREE.AdditiveBlending,
             depthWrite: false,
           });
@@ -494,9 +494,9 @@ export default function NeuralNetworkScene({
         const coreLineGeo = new THREE.BufferGeometry();
         coreLineGeo.setAttribute("position", new THREE.BufferAttribute(coreLinePositions, 3));
         const coreLineMat = new THREE.LineBasicMaterial({
-          color: "#16C76B",
+          color: "#B88A24",
           transparent: true,
-          opacity: 0.3,
+          opacity: 0.28,
           blending: THREE.AdditiveBlending,
           depthWrite: false,
         });
@@ -562,11 +562,11 @@ export default function NeuralNetworkScene({
         const starGeo = new THREE.BufferGeometry();
         starGeo.setAttribute("position", new THREE.BufferAttribute(starPositions, 3));
         const starMat = new THREE.PointsMaterial({
-          color: "#9DE8BE",
-          size: 0.052,
+          color: "#F5E642",
+          size: 0.048,
           map: glowTexture,
           transparent: true,
-          opacity: 0.42,
+          opacity: 0.34,
           blending: THREE.AdditiveBlending,
           depthWrite: false,
         });
@@ -613,10 +613,10 @@ export default function NeuralNetworkScene({
         const tempSecondary = new THREE.Color(SECONDARY_HEX[0]);
         const targetPrimary = new THREE.Color(ACCENT_HEX[0]);
         const targetSecondary = new THREE.Color(SECONDARY_HEX[0]);
-        const dimColor = new THREE.Color("#072619");
-        const edgeBaseColor = new THREE.Color("#16C76B");
-        const pulseCoreColor = new THREE.Color("#00FF9C");
-        const nodeCoreColor = new THREE.Color("#C4FFD9");
+        const dimColor = new THREE.Color("#1F1E14");
+        const edgeBaseColor = new THREE.Color("#B88A24");
+        const pulseCoreColor = new THREE.Color("#FFF45C");
+        const nodeCoreColor = new THREE.Color("#FFFBE0");
         const workColor = new THREE.Color();
 
         let visible = !document.hidden;
@@ -836,7 +836,7 @@ export default function NeuralNetworkScene({
             nodePositions[i * 3 + 1] = n.pos.y;
             nodePositions[i * 3 + 2] = n.pos.z;
 
-            // Emerald base nodes brightening toward crisp white-green core (#C4FFD9) on proximity
+            // Emerald base nodes brightening toward crisp white-green core (#FFF0B0) on proximity
             workColor.copy(n.isHub ? tempPrimary : edgeBaseColor).lerp(nodeCoreColor, Math.min(1, n.energy * 0.85 + (n.isHub ? 0.2 : 0)));
             const brightness = n.isHub ? 0.92 + n.energy * 0.48 + coreEnergyBoost * 0.25 : 0.62 + n.energy * 0.65;
             nodeColors[i * 3] = Math.min(1, workColor.r * brightness);
@@ -1067,7 +1067,7 @@ export default function NeuralNetworkScene({
     <div className="sculpture" ref={hostRef} aria-hidden="true">
       <div className="sculpture-fallback">
         <svg viewBox="0 0 400 400" className="fallback-network" role="presentation">
-          <g stroke="rgba(22,199,107,0.48)" strokeWidth="1">
+          <g stroke="rgba(184, 138, 36, 0.48)" strokeWidth="1">
             <line x1="200" y1="200" x2="110" y2="115" />
             <line x1="200" y1="200" x2="305" y2="120" />
             <line x1="200" y1="200" x2="310" y2="265" />
@@ -1077,15 +1077,15 @@ export default function NeuralNetworkScene({
             <line x1="310" y1="265" x2="115" y2="290" />
             <line x1="115" y1="290" x2="110" y2="115" />
           </g>
-          <g fill="#00FF9C">
-            <circle cx="200" cy="200" r="14" fill="#39FF88" />
+          <g fill="#FFF45C">
+            <circle cx="200" cy="200" r="14" fill="#F5E642" />
             <circle cx="110" cy="115" r="6" />
             <circle cx="305" cy="120" r="6" />
             <circle cx="310" cy="265" r="6" />
             <circle cx="115" cy="290" r="6" />
           </g>
-          <circle cx="200" cy="200" r="88" fill="none" stroke="rgba(57,255,136,0.24)" strokeDasharray="6 8" />
-          <circle cx="200" cy="200" r="138" fill="none" stroke="rgba(0,143,80,0.26)" />
+          <circle cx="200" cy="200" r="88" fill="none" stroke="rgba(245, 230, 66, 0.24)" strokeDasharray="6 8" />
+          <circle cx="200" cy="200" r="138" fill="none" stroke="rgba(184, 138, 36, 0.24)" />
         </svg>
       </div>
     </div>

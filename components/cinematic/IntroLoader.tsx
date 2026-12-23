@@ -19,11 +19,11 @@ type IntroLoaderProps = {
 };
 
 /**
- * Full-screen ~4s cinematic emerald opening sequence:
+ * Full-screen ~4.8s cinematic plasma-yellow opening sequence:
  *  Welcome -> Hola -> Namaste -> നമസ്കാരം -> こんにちは -> NIKHIL BIJU reveal
- *  with smooth split/slide/scale/blur transitions, converging emerald energy
+ *  with smooth split/slide/scale/blur transitions, converging plasma energy
  *  particles, Skip control, Replay support, and seamless transition into the
- *  3D emerald neural network hero.
+ *  3D plasma neural network hero.
  */
 export default function IntroLoader({
   forcePlay = false,
@@ -64,7 +64,7 @@ export default function IntroLoader({
       return;
     }
 
-    // Converging emerald energy particle canvas
+    // Converging plasma energy particle canvas
     const ctx = canvas.getContext("2d");
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     let w = (canvas.width = window.innerWidth * dpr);
@@ -81,7 +81,7 @@ export default function IntroLoader({
         baseDist: dist,
         speed: 0.4 + Math.random() * 0.85,
         size: (1.1 + Math.random() * 2.1) * dpr,
-        hue: i % 3 === 0 ? "0, 255, 156" : i % 3 === 1 ? "57, 255, 136" : "163, 255, 18",
+        hue: i % 3 === 0 ? "255, 244, 92" : i % 3 === 1 ? "245, 230, 66" : "255, 181, 46",
       };
     });
 
@@ -106,19 +106,19 @@ export default function IntroLoader({
       const collapse = 1 - Math.pow(pct, 1.5);
       const burstOut = state.burst * Math.hypot(w, h) * 0.65;
 
-      // Central converging emerald core halo
+      // Central converging plasma core halo
       const coreR = (30 + pct * 96 + state.burst * 340) * dpr;
       const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR);
-      grad.addColorStop(0, `rgba(212, 255, 229, ${0.14 + pct * 0.24 + state.burst * 0.2})`);
-      grad.addColorStop(0.28, `rgba(57, 255, 136, ${0.14 + pct * 0.22 + state.burst * 0.14})`);
-      grad.addColorStop(0.6, `rgba(0, 143, 80, ${0.06 + pct * 0.1})`);
-      grad.addColorStop(1, "rgba(3, 8, 7, 0)");
+      grad.addColorStop(0, `rgba(255, 251, 224, ${0.14 + pct * 0.24 + state.burst * 0.2})`);
+      grad.addColorStop(0.28, `rgba(245, 230, 66, ${0.14 + pct * 0.2 + state.burst * 0.14})`);
+      grad.addColorStop(0.6, `rgba(184, 138, 36, ${0.06 + pct * 0.09})`);
+      grad.addColorStop(1, "rgba(5, 5, 5, 0)");
       ctx.fillStyle = grad;
       ctx.beginPath();
       ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
       ctx.fill();
 
-      // Subtle swirling emerald particles converging toward center
+      // Subtle swirling plasma particles converging toward center
       state.swirl += 0.011 + pct * 0.028;
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
@@ -144,13 +144,13 @@ export default function IntroLoader({
       }
 
       // Delicate converging orbital rings
-      ctx.strokeStyle = `rgba(57, 255, 136, ${(0.1 + pct * 0.24) * (1 - state.burst)})`;
+      ctx.strokeStyle = `rgba(245, 230, 66, ${(0.1 + pct * 0.22) * (1 - state.burst)})`;
       ctx.lineWidth = 1 * dpr;
       ctx.beginPath();
       ctx.arc(cx, cy, Math.max(24 * dpr, 255 * dpr * (0.38 + collapse * 0.62) + burstOut * 0.4), 0, Math.PI * 2);
       ctx.stroke();
 
-      ctx.strokeStyle = `rgba(0, 255, 156, ${(0.09 + pct * 0.2) * (1 - state.burst)})`;
+      ctx.strokeStyle = `rgba(255, 181, 46, ${(0.08 + pct * 0.18) * (1 - state.burst)})`;
       ctx.beginPath();
       ctx.arc(cx, cy, Math.max(18 * dpr, 185 * dpr * (0.34 + collapse * 0.66) + burstOut * 0.52), 0, Math.PI * 2);
       ctx.stroke();
@@ -343,7 +343,7 @@ export default function IntroLoader({
           <div className="loader-finale">
             <div className="loader-finale-word">
               {Array.from("NIKHIL BIJU").map((ch, idx) => (
-                <span key={idx} className={`loader-finale-char${idx >= 7 ? " is-emerald" : ""}`}>
+                <span key={idx} className={`loader-finale-char${idx >= 7 ? " is-plasma" : ""}`}>
                   {ch === " " ? "\u00A0" : ch}
                 </span>
               ))}

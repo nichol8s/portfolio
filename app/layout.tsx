@@ -36,7 +36,7 @@ export default function RootLayout({
       lang="en"
       className={`${sora.variable} ${inter.variable} ${ibmPlexMono.variable}`}
     >
-      <body className="font-sans bg-[#030807] text-[#F1F7F3] antialiased overflow-x-hidden selection:bg-[#00B86B]/40 selection:text-[#F1F7F3]">
+      <body className="font-sans bg-[#050505] text-[#F4F3EC] antialiased overflow-x-hidden selection:bg-[#B88A24]/35 selection:text-[#F4F3EC]">
         {children}
       </body>
     </html>

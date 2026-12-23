@@ -8,9 +8,9 @@ function ModelFlowDiagram() {
     <svg viewBox="0 0 560 280" className="arch-svg" aria-hidden="true">
       <defs>
         <linearGradient id="mf-flow" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#00B86B" stopOpacity="0.4" />
-          <stop offset="50%" stopColor="#39FF88" stopOpacity="0.95" />
-          <stop offset="100%" stopColor="#A3FF12" stopOpacity="0.55" />
+          <stop offset="0%" stopColor="#B88A24" stopOpacity="0.45" />
+          <stop offset="50%" stopColor="#F5E642" stopOpacity="0.95" />
+          <stop offset="100%" stopColor="#FFF45C" stopOpacity="0.65" />
         </linearGradient>
       </defs>
       {/* Pipeline connectors */}
@@ -72,7 +72,7 @@ function EngagementDiagram() {
     <svg viewBox="0 0 560 280" className="arch-svg" aria-hidden="true">
       {inputs.map((inp, idx) => (
         <g key={inp.label}>
-          <path d={`M 140 ${inp.y} C 205 ${inp.y}, 210 140, 260 140`} className="arch-edge" stroke="#00E676" />
+          <path d={`M 140 ${inp.y} C 205 ${inp.y}, 210 140, 260 140`} className="arch-edge" stroke="#FFF45C" />
           <path
             d={`M 140 ${inp.y} C 205 ${inp.y}, 210 140, 260 140`}
             className="arch-pulse"
@@ -91,7 +91,7 @@ function EngagementDiagram() {
       <text x="298" y="152" className="arch-label-xs">TF / ML</text>
 
       {/* Output arrow */}
-      <path d="M 338 140 L 402 140" className="arch-edge" stroke="#00E676" />
+      <path d="M 338 140 L 402 140" className="arch-edge" stroke="#FFF45C" />
       <path d="M 338 140 L 402 140" className="arch-pulse delay-2" />
 
       {/* Live engagement wave readout */}
@@ -165,7 +165,7 @@ function MachiningDiagram() {
         const y = 70 + i * 70;
         return (
           <g key={lbl}>
-            <path d={`M 162 ${y} L 245 140`} className="arch-edge" stroke="#00B86B" />
+            <path d={`M 162 ${y} L 245 140`} className="arch-edge" stroke="#B88A24" />
             <path d={`M 162 ${y} L 245 140`} className="arch-pulse" style={{ animationDelay: `${i * -0.6}s` }} />
             <rect x="38" y={y - 20} width="124" height="40" rx="12" className="arch-box" />
             <text x="100" y={y + 4} className="arch-label-xs is-bright">{lbl}</text>
@@ -176,7 +176,7 @@ function MachiningDiagram() {
       <text x="304" y="134" className="arch-label-sm">ANOMALY</text>
       <text x="304" y="152" className="arch-label-xs">ML / CV Model</text>
 
-      <path d="M 363 140 L 418 140" className="arch-edge" stroke="#00B86B" />
+      <path d="M 363 140 L 418 140" className="arch-edge" stroke="#B88A24" />
       <path d="M 363 140 L 418 140" className="arch-pulse delay-2" />
 
       <rect x="418" y="96" width="110" height="88" rx="16" className="arch-box is-output" />

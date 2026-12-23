@@ -25,7 +25,7 @@ export default function Sculpture({ state }: { state: RefObject<SceneState> }) {
       const mobile = window.innerWidth < 768;
       const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
       const finePointer = window.matchMedia("(pointer: fine)");
-      const uniforms = { uTime: { value: 0 }, uAccent: { value: new THREE.Color("#00A6FF") } };
+      const uniforms = { uTime: { value: 0 }, uAccent: { value: new THREE.Color("#F5E642") } };
       const material = new THREE.ShaderMaterial({
         uniforms, transparent: true,
         vertexShader: `uniform float uTime; varying vec3 vNormal; varying vec3 vPosition;
@@ -90,7 +90,7 @@ export default function Sculpture({ state }: { state: RefObject<SceneState> }) {
         renderer.setSize(width, height);
       };
       const targetColor = new THREE.Color();
-      const accents = ["#00A6FF", "#007BFF", "#00E5FF", "#0047FF"];
+      const accents = ["#F5E642", "#FFB52E", "#FFF45C", "#B88A24"];
       const draw = (now: number) => {
         frame = 0;
         if (!visible || disposed) return;
