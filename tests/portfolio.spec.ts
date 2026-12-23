@@ -124,7 +124,12 @@ test("all project dialogs, keyboard focus, verified links, and resume", async ({
     await expect(trigger).toBeFocused();
   }
 
-  await expect(page.locator(".contact-cta-btn")).toHaveAttribute("href", "mailto:nikhil080305@gmail.com");
+  await expect(page.locator(".contact-cta-btn")).toHaveAttribute(
+    "href",
+    "https://mail.google.com/mail/?view=cm&fs=1&to=nikhil080305@gmail.com"
+  );
+  await expect(page.locator(".contact-cta-btn")).toHaveAttribute("target", "_blank");
+  await expect(page.locator(".contact-cta-btn")).toHaveAttribute("rel", "noopener noreferrer");
   const resume = await request.get("/resume.pdf");
   expect(resume.ok()).toBe(true);
   expect(resume.headers()["content-type"]).toContain("application/pdf");
@@ -199,3 +204,78 @@ test("WebGL failure shows SVG neural fallback and leaves content usable", async 
   await page.getByRole("button", { name: /Explore AI Model Generation/ }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
 });
+
+for (const width of [1440, 390]) {
+  test(`Gmail button, contact links, and non-intercepting background at ${width}px`, async ({ page, context }) => {
+    await page.setViewportSize({ width, height: width < 768 ? 844 : 900 });
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+
+    await page.goto("/");
+    await expect(page.locator(".intro-loader")).toBeHidden({ timeout: 9000 });
+    await page.locator("#contact").scrollIntoViewIfNeeded();
+    await page.waitForTimeout(450);
+
+    // Animated background layers must never intercept pointer clicks
+    const bgNonBlocking = await page.evaluate(() =>
+      [".sculpture", ".atmosphere", ".grain-overlay"].every(
+        (sel) => getComputedStyle(document.querySelector(sel)!).pointerEvents === "none"
+      )
+    );
+    expect(bgNonBlocking).toBe(true);
+
+    // Verify Gmail Compose button opens a new tab with the exact URL
+    const emailBtn = page.locator(".contact-cta-btn");
+    await expect(emailBtn).toHaveAttribute(
+      "href",
+      "https://mail.google.com/mail/?view=cm&fs=1&to=nikhil080305@gmail.com"
+    );
+    await expect(emailBtn).toHaveAttribute("target", "_blank");
+    await expect(emailBtn).toHaveAttribute("rel", "noopener noreferrer");
+
+    const requestedUrls: string[] = [];
+    await context.route("https://mail.google.com/**", (route) => {
+      requestedUrls.push(route.request().url());
+      return route.fulfill({ status: 200, contentType: "text/html", body: "Gmail stub" });
+    });
+
+    const [popup] = await Promise.all([
+      context.waitForEvent("page"),
+      emailBtn.click(),
+    ]);
+    await popup.waitForLoadState("domcontentloaded");
+    await popup.close();
+    expect(requestedUrls[0]).toBe(
+      "https://mail.google.com/mail/?view=cm&fs=1&to=nikhil080305@gmail.com"
+    );
+
+    // Verify Copy Email button works
+    await page.locator(".copy-email").click();
+    await expect(page.locator(".copy-email")).toContainText("Copied");
+
+    // Verify GitHub, LinkedIn, Résumé, and phone links
+    const contact = page.locator("#contact");
+    await expect(contact.getByRole("link", { name: /GitHub/ })).toHaveAttribute(
+      "href",
+      "https://github.com/nichol8s"
+    );
+    await expect(contact.getByRole("link", { name: /LinkedIn/ })).toHaveAttribute(
+      "href",
+      "https://www.linkedin.com/in/nikhilbiju08"
+    );
+    await expect(contact.getByRole("link", { name: /Résumé/ })).toHaveAttribute(
+      "href",
+      "/resume.pdf"
+    );
+    await expect(contact.getByRole("link", { name: /\+91 8891941923/ })).toHaveAttribute(
+      "href",
+      "tel:+918891941923"
+    );
+
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)
+    ).toBe(true);
+    expect(errors).toEqual([]);
+  });
+}

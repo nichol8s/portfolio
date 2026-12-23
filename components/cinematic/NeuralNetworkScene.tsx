@@ -6,6 +6,17 @@ import type { SceneState } from "./useChoreography";
 const ACCENT_HEX = ["#F5E642", "#FFB52E", "#FFF45C", "#B88A24"];
 const SECONDARY_HEX = ["#FFF45C", "#F5E642", "#FFB52E", "#FFFBE0"];
 
+// Dramatic 6-act scroll-controlled camera & neural core narrative
+// [progress, xDesktop, yDesktop, zCam, scaleDesktop, helixMix, spreadMult]
+const SCENE_ACTS = [
+  [0.0, 2.05, 0.06, 9.8, 1.06, 0.0, 1.0],      // Home: vibrant neural hero
+  [0.14, 0.0, 0.05, 6.7, 1.38, 0.0, 1.28],     // Hero -> About DIVE into core!
+  [0.32, 0.0, 0.0, 9.4, 1.08, 0.85, 1.0],      // Education: helix wraps timeline spine
+  [0.52, -1.6, 0.06, 9.0, 1.12, 0.15, 1.12],   // Expertise: vibrant cluster alongside topology
+  [0.72, 0.4, -0.1, 12.2, 0.94, 0.0, 1.18],    // Projects: wide pullback behind horizontal stage
+  [1.0, 1.5, 0.0, 8.6, 1.24, 0.0, 0.72],       // Contact: CONVERGE tightly into closing centerpiece!
+] as const;
+
 /**
  * High-impact persistent WebGL 3D Neural Network & AI Core.
  * Drives unmistakable cinematic transformations across the entire scroll journey:
@@ -699,23 +710,12 @@ export default function NeuralNetworkScene({
           const mobile =
             window.innerWidth < 768 || (window.innerHeight < 500 && !finePointer.matches);
 
-          // Dramatic 6-act scroll-controlled camera & neural core narrative
-          // [progress, xDesktop, yDesktop, zCam, scaleDesktop, helixMix, spreadMult]
-          const acts = [
-            [0.0, 2.05, 0.06, 9.8, 1.06, 0.0, 1.0],      // Home: vibrant neural hero
-            [0.14, 0.0, 0.05, 6.7, 1.38, 0.0, 1.28],     // Hero -> About DIVE into core!
-            [0.32, 0.0, 0.0, 9.4, 1.08, 0.85, 1.0],      // Education: helix wraps timeline spine
-            [0.52, -1.6, 0.06, 9.0, 1.12, 0.15, 1.12],   // Expertise: vibrant cluster alongside topology
-            [0.72, 0.4, -0.1, 12.2, 0.94, 0.0, 1.18],    // Projects: wide pullback behind horizontal stage
-            [1.0, 1.5, 0.0, 8.6, 1.24, 0.0, 0.72],       // Contact: CONVERGE tightly into closing centerpiece!
-          ];
-
-          let a0 = acts[0];
-          let a1 = acts[acts.length - 1];
-          for (let i = 0; i < acts.length - 1; i++) {
-            if (progress >= acts[i][0] && progress <= acts[i + 1][0]) {
-              a0 = acts[i];
-              a1 = acts[i + 1];
+          let a0: readonly number[] = SCENE_ACTS[0];
+          let a1: readonly number[] = SCENE_ACTS[SCENE_ACTS.length - 1];
+          for (let i = 0; i < SCENE_ACTS.length - 1; i++) {
+            if (progress >= SCENE_ACTS[i][0] && progress <= SCENE_ACTS[i + 1][0]) {
+              a0 = SCENE_ACTS[i];
+              a1 = SCENE_ACTS[i + 1];
               break;
             }
           }
@@ -945,11 +945,11 @@ export default function NeuralNetworkScene({
 
           renderer.render(scene, camera);
 
-          if (delta > 0 && samples < 90) {
+          if (delta > 0 && samples < 45) {
             samples++;
             totalDelta += delta;
           }
-          if (samples === 90 && totalDelta / samples > 0.028 && dpr > 1) {
+          if (samples === 45 && totalDelta / samples > 0.024 && dpr > 1) {
             dpr = 1;
             resize();
             samples++;

@@ -586,7 +586,9 @@ export default function Portfolio() {
               <Magnetic strength={0.22}>
                 <a
                   className="button primary contact-cta-btn"
-                  href="mailto:nikhil080305@gmail.com"
+                  href="https://mail.google.com/mail/?view=cm&fs=1&to=nikhil080305@gmail.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   data-cursor="EMAIL"
                 >
                   <span>Send me an email</span>
