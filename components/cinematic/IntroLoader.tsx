@@ -13,7 +13,6 @@ const GREETINGS = [
 
 type IntroLoaderProps = {
   forcePlay?: boolean;
-  forceMotion?: boolean;
   onRevealStart: () => void;
   onComplete: () => void;
 };
@@ -27,7 +26,6 @@ type IntroLoaderProps = {
  */
 export default function IntroLoader({
   forcePlay = false,
-  forceMotion = false,
   onRevealStart,
   onComplete,
 }: IntroLoaderProps) {
@@ -57,12 +55,6 @@ export default function IntroLoader({
     const root = rootRef.current;
     const canvas = canvasRef.current;
     if (!root || !canvas) return;
-
-    const systemReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (systemReduced && !forceMotion && !forcePlay) {
-      dismissNow();
-      return;
-    }
 
     // Converging plasma energy particle canvas
     const ctx = canvas.getContext("2d");
@@ -304,7 +296,7 @@ export default function IntroLoader({
       window.clearTimeout(safetyTimer);
       ctxGsap.revert();
     };
-  }, [forcePlay, forceMotion]);
+  }, [forcePlay]);
 
   if (hidden) return null;
 

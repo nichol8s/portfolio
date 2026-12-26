@@ -71,12 +71,11 @@ export default function SectionRail({ sections, active, scene }: SectionRailProp
     let raf = 0;
     let smoothedProgress = 0;
     let lastCheckedActive = prevActiveRef.current;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const tick = () => {
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       const rawProgress = Math.max(0, Math.min(1, window.scrollY / maxScroll));
-      smoothedProgress += (rawProgress - smoothedProgress) * (reduced ? 1 : 0.16);
+      smoothedProgress += (rawProgress - smoothedProgress) * 0.16;
 
       const len = totalLenRef.current;
       const offset = len * (1 - smoothedProgress);

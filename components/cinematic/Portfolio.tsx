@@ -16,7 +16,6 @@ import {
   Copy,
   Check,
   RotateCcw,
-  Sparkles,
 } from "lucide-react";
 import { PROJECTS, EXPERTISE, type ProjectData } from "./projects";
 import { useChoreography, type SceneState } from "./useChoreography";
@@ -63,21 +62,11 @@ export default function Portfolio() {
   const [forceReplay, setForceReplay] = useState(false);
   const [introReady, setIntroReady] = useState(false);
   const [introDone, setIntroDone] = useState(false);
-  const [osReduced, setOsReduced] = useState(false);
-  const [forceMotion, setForceMotion] = useState(false);
   const [project, setProject] = useState<ProjectData | null>(null);
   const [closing, setClosing] = useState(false);
   const closeTimer = useRef<number | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setOsReduced(mq.matches);
-    sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
-  }, []);
 
   const handleRevealStart = useCallback(() => setIntroReady(true), []);
   const handleIntroComplete = useCallback(() => {
@@ -93,7 +82,7 @@ export default function Portfolio() {
     window.scrollTo({ top: 0, behavior: "instant" });
   };
 
-  useChoreography(root, scene, introReady, forceMotion);
+  useChoreography(root, scene, introReady);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -145,10 +134,6 @@ export default function Portfolio() {
 
   const requestCloseProject = () => {
     if (!project || closing) return;
-    if (osReduced && !forceMotion) {
-      setProject(null);
-      return;
-    }
     setClosing(true);
     closeTimer.current = window.setTimeout(() => {
       setClosing(false);
@@ -171,7 +156,7 @@ export default function Portfolio() {
     scene.current.focus = index;
     window.dispatchEvent(new Event("portfolio-scene-change"));
     const topo = root.current?.querySelector(".neural-topology .topology-svg");
-    if (topo && (!osReduced || forceMotion)) {
+    if (topo) {
       gsap.fromTo(
         topo,
         { scale: 0.88, rotate: -18 },
@@ -200,13 +185,12 @@ export default function Portfolio() {
   return (
     <div
       ref={root}
-      className={`portfolio${paused ? " motion-paused" : ""}${introReady ? " is-revealed" : ""}${forceMotion ? " has-force-motion" : ""}`}
+      className={`portfolio${paused ? " motion-paused" : ""}${introReady ? " is-revealed" : ""}`}
     >
       {!introDone && (
         <IntroLoader
           key={introKey}
           forcePlay={forceReplay}
-          forceMotion={forceMotion}
           onRevealStart={handleRevealStart}
           onComplete={handleIntroComplete}
         />
@@ -216,19 +200,9 @@ export default function Portfolio() {
       <div className="reading-progress" aria-hidden="true" />
       <Cursor />
 
-      <NeuralNetworkScene state={scene} forceMotion={forceMotion} introReady={introReady} />
+      <NeuralNetworkScene state={scene} introReady={introReady} />
       <div className="atmosphere" aria-hidden="true" />
       <div className="grain-overlay" aria-hidden="true" />
-
-      {osReduced && !forceMotion && (
-        <div className="motion-notice" role="status">
-          <Sparkles size={14} />
-          <span>System reduced-motion is ON.</span>
-          <button type="button" onClick={() => setForceMotion(true)}>
-            Enable full animations
-          </button>
-        </div>
-      )}
 
       <header className="navigation">
         <a className="monogram" href="#home" aria-label="Nikhil Biju home">
@@ -698,7 +672,7 @@ export default function Portfolio() {
             )}
 
             {project.githubUrl && (
-              <a className="button primary" href={project.githubUrl} target="_blank" rel="noreferrer">
+              <a className="button primary" href={project.githubUrl} target="_blank" rel="noopener noreferrer">
                 View on GitHub <ArrowUpRight size={18} />
               </a>
             )}

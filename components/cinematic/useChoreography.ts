@@ -20,14 +20,11 @@ export type SceneState = { progress: number; focus: number; paused: boolean; vel
 export function useChoreography(
   root: RefObject<HTMLDivElement | null>,
   scene: RefObject<SceneState>,
-  introReady: boolean,
-  forceMotion: boolean
+  introReady: boolean
 ) {
   // Smooth scroll with natural inertia (Lenis), synced to GSAP ticker & velocity feed
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
-    const systemReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (systemReduced && !forceMotion) return;
 
     const lenis = new Lenis({
       lerp: 0.085,
@@ -76,13 +73,11 @@ export function useChoreography(
       gsap.ticker.remove(onTick);
       lenis.destroy();
     };
-  }, [root, scene, forceMotion]);
+  }, [root, scene]);
 
   // Multi-act pinned ScrollTrigger choreography
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
-    const systemReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const animate = !systemReduced || forceMotion;
     const media = gsap.matchMedia();
 
     const context = gsap.context(() => {
@@ -97,8 +92,6 @@ export function useChoreography(
           scrub: true,
         },
       });
-
-      if (!animate) return;
 
       // Feed continuous normalized scroll progress to the 3D Neural Network scene
       gsap.to(scene.current, {
@@ -184,17 +177,31 @@ export function useChoreography(
         );
       });
 
-      // --- ACT 2: ABOUT (pinned editorial statement illumination) ---
+      // --- ACT 2: ABOUT (editorial statement illumination, bounded strictly within .about-story) ---
       media.add("(min-width: 1024px)", () => {
+        const story = root.current?.querySelector<HTMLElement>(".about-story");
+        const heading = root.current?.querySelector<HTMLElement>(".about-heading");
+        if (!story || !heading) return;
+
+        const getPinDistance = () => {
+          const styles = getComputedStyle(story);
+          const innerHeight =
+            story.offsetHeight -
+            parseFloat(styles.paddingTop || "0") -
+            parseFloat(styles.paddingBottom || "0");
+          return `+=${Math.max(0, innerHeight - heading.offsetHeight)}`;
+        };
+
         gsap.to(".about-statement", {
-          color: "#f4f3f9",
+          color: "#F4F3EC",
           ease: "none",
           scrollTrigger: {
-            trigger: ".about-story",
+            trigger: heading,
             start: "top 24%",
-            end: "+=440",
-            pin: ".about-heading",
+            end: getPinDistance,
+            pin: heading,
             pinSpacing: false,
+            invalidateOnRefresh: true,
             scrub: true,
           },
         });
@@ -457,13 +464,11 @@ export function useChoreography(
       media.revert();
       context.revert();
     };
-  }, [root, scene, forceMotion]);
+  }, [root, scene]);
 
   // Dramatic loader -> hero entrance assembly
   useEffect(() => {
     if (!introReady) return;
-    const systemReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (systemReduced && !forceMotion) return;
 
     const ctx = gsap.context(() => {
       gsap.fromTo(
@@ -507,5 +512,5 @@ export function useChoreography(
     }, root);
 
     return () => ctx.revert();
-  }, [root, introReady, forceMotion]);
+  }, [root, introReady]);
 }

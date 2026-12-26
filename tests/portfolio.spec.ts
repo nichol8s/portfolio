@@ -124,6 +124,21 @@ test("all project dialogs, keyboard focus, verified links, and resume", async ({
     await expect(trigger).toBeFocused();
   }
 
+  // Verify Radiology Report Generation links directly to its GitHub repository
+  const radiologyRow = page.locator(".archive-row, .art-button").filter({ hasText: /Radiology Report Generation/i }).first();
+  await radiologyRow.scrollIntoViewIfNeeded();
+  await radiologyRow.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  const radiologyGithub = page.getByRole("dialog").getByRole("link", { name: /View on GitHub/i });
+  await expect(radiologyGithub).toBeVisible();
+  await expect(radiologyGithub).toHaveAttribute("href", "https://github.com/nichol8s/Radiology-Kaggle-Project");
+  await expect(radiologyGithub).toHaveAttribute("target", "_blank");
+  await expect(radiologyGithub).toHaveAttribute("rel", "noopener noreferrer");
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: "test-results/screenshots/1440-dialog-radiology.png" });
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+
   await expect(page.locator(".contact-cta-btn")).toHaveAttribute(
     "href",
     "https://mail.google.com/mail/?view=cm&fs=1&to=nikhil080305@gmail.com"
@@ -170,22 +185,95 @@ test("continuous neural network motion, pause/resume, and reversible scrolling",
   expect(scrolled).not.toBe(reversed);
 });
 
-test("reduced motion bypasses loader and remains static and readable", async ({ page }) => {
+test("intro plays automatically even with OS reduced motion and no enable-animations prompt exists", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1440, height: 960 });
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+
+  await page.goto("/");
+  await expect(page.locator(".motion-notice")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Enable full animations/i })).toHaveCount(0);
+
+  const loader = page.locator(".intro-loader");
+  await expect(loader).toBeVisible({ timeout: 3000 });
+  await page.screenshot({ path: "test-results/screenshots/1440-reduced-os-loader.png" });
+  await expect(loader).toBeHidden({ timeout: 9000 });
+
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.locator(".sculpture canvas")).toBeVisible();
+  await page.waitForTimeout(900);
+  const first = await page.locator(".sculpture canvas").screenshot();
+  await page.waitForTimeout(700);
+  expect(first.equals(await page.locator(".sculpture canvas").screenshot())).toBe(false);
+
+  await page.locator("#contact").scrollIntoViewIfNeeded();
+  await page.waitForTimeout(500);
+  await expect(page.locator("#contact h2")).toBeVisible();
+  await expect(page.locator(".motion-notice")).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+test("skip intro dismisses loader immediately without blocking the page", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 1440, height: 960 });
   await page.goto("/");
-  await expect(page.locator(".intro-loader")).toBeHidden({ timeout: 3000 });
-  await expect(page.locator(".sculpture canvas")).toBeVisible();
-  await page.waitForTimeout(600);
-  const first = await page.locator(".sculpture canvas").screenshot();
-  await page.waitForTimeout(600);
-  expect(first.equals(await page.locator(".sculpture canvas").screenshot())).toBe(true);
-  await page.locator("#contact").scrollIntoViewIfNeeded();
-  await expect(page.locator("#contact h2")).toBeVisible();
-  expect(
-    await page.locator("#contact .contact-line-1").first().evaluate((node) => getComputedStyle(node).transform)
-  ).toBe("none");
+  const loader = page.locator(".intro-loader");
+  await expect(loader).toBeVisible({ timeout: 3000 });
+  await page.getByRole("button", { name: /Skip intro/i }).click();
+  await expect(loader).toBeHidden({ timeout: 3000 });
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Explore work", exact: true })).toBeVisible();
 });
+
+for (const width of [1440, 390]) {
+  test(`About to Education transition has clean separation with zero overlap at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: width < 768 ? 844 : 960 });
+    await page.goto("/");
+    const loader = page.locator(".intro-loader");
+    if (await loader.isVisible().catch(() => false)) {
+      await page.getByRole("button", { name: /Skip intro/i }).click();
+    }
+    await expect(loader).toBeHidden({ timeout: 9000 });
+
+    // Scroll to the boundary where #education starts entering the viewport
+    await page.evaluate(() => {
+      const edu = document.getElementById("education");
+      if (edu) window.scrollTo({ top: edu.offsetTop - Math.round(window.innerHeight * 0.2), behavior: "instant" });
+    });
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: `test-results/screenshots/${width}-about-education-boundary.png` });
+
+    const rects = await page.evaluate(() => {
+      const aboutHeading = document.querySelector(".about-heading")?.getBoundingClientRect();
+      const aboutContent = document.querySelector(".about-content")?.getBoundingClientRect();
+      const aboutSection = document.getElementById("about")?.getBoundingClientRect();
+      const eduKicker = document.querySelector("#education .section-kicker")?.getBoundingClientRect();
+      const eduHeading = document.querySelector("#education h2")?.getBoundingClientRect();
+      return {
+        aboutHeadingBottom: aboutHeading?.bottom ?? 0,
+        aboutContentBottom: aboutContent?.bottom ?? 0,
+        aboutBottom: aboutSection?.bottom ?? 0,
+        eduKickerTop: eduKicker?.top ?? 0,
+        eduHeadingTop: eduHeading?.top ?? 0,
+      };
+    });
+
+    expect(
+      rects.aboutHeadingBottom,
+      `about-heading bottom (${rects.aboutHeadingBottom}) overlapped education kicker top (${rects.eduKickerTop}) at ${width}px`
+    ).toBeLessThanOrEqual(rects.eduKickerTop - 16);
+    expect(
+      rects.aboutContentBottom,
+      `about-content bottom (${rects.aboutContentBottom}) overlapped education kicker top (${rects.eduKickerTop}) at ${width}px`
+    ).toBeLessThanOrEqual(rects.eduKickerTop - 16);
+    expect(
+      rects.aboutHeadingBottom,
+      `about-heading bottom (${rects.aboutHeadingBottom}) overflowed #about bottom (${rects.aboutBottom}) at ${width}px`
+    ).toBeLessThanOrEqual(rects.aboutBottom + 1);
+    expect(rects.eduHeadingTop).toBeGreaterThan(rects.eduKickerTop);
+  });
+}
 
 test("WebGL failure shows SVG neural fallback and leaves content usable", async ({ page }) => {
   await page.addInitScript(() => {

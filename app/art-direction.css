@@ -1152,23 +1152,6 @@ h2 {
   border-color: #F5E642;
 }
 
-.motion-notice {
-  background: #0C0C0B;
-  border: 1px solid #353527;
-  border-radius: var(--radius-inner);
-  color: #F4F3EC;
-}
-
-.motion-notice svg {
-  color: #F5E642;
-}
-
-.motion-notice button {
-  background: #F5E642;
-  color: #090906;
-  border-radius: var(--radius-btn);
-}
-
 /* --- Cinematic Multilingual Greeting Stage & Finale Reveal --- */
 .loader-stage {
   width: min(760px, calc(100% - 40px));
@@ -1576,26 +1559,6 @@ summary:focus-visible {
   }
   .project-dialog {
     border-radius: 20px;
-  }
-  .motion-notice {
-    width: calc(100% - 28px);
-    max-width: 420px;
-    bottom: 76px;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 10px 10px 10px 14px;
-    font-size: 10px;
-    background: rgba(14, 14, 11, 0.96);
-  }
-  .motion-notice span {
-    flex: 1;
-    min-width: 0;
-  }
-  .motion-notice button {
-    flex-shrink: 0;
-    white-space: nowrap;
-    padding: 8px 12px;
-    font-size: 10px;
   }
 }
 

@@ -17,8 +17,7 @@ export default function Magnetic({ children, className = "", strength = 0.28 }: 
     const node = ref.current;
     if (!node) return;
     const fine = window.matchMedia("(pointer: fine)");
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (!fine.matches || reduced.matches) return;
+    if (!fine.matches) return;
 
     const xTo = gsap.quickTo(node, "x", { duration: 0.45, ease: "power3.out" });
     const yTo = gsap.quickTo(node, "y", { duration: 0.45, ease: "power3.out" });

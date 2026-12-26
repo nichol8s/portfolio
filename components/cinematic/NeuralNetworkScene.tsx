@@ -27,22 +27,18 @@ const SCENE_ACTS = [
  */
 export default function NeuralNetworkScene({
   state,
-  forceMotion = false,
   introReady = true,
 }: {
   state: RefObject<SceneState>;
-  forceMotion?: boolean;
   introReady?: boolean;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
-  const forceMotionRef = useRef(forceMotion);
   const introReadyRef = useRef(introReady);
 
   useEffect(() => {
-    forceMotionRef.current = forceMotion;
     introReadyRef.current = introReady;
     window.dispatchEvent(new Event("portfolio-scene-change"));
-  }, [forceMotion, introReady]);
+  }, [introReady]);
 
   useEffect(() => {
     let disposed = false;
@@ -74,7 +70,6 @@ export default function NeuralNetworkScene({
         const rootGroup = new THREE.Group();
         scene.add(rootGroup);
 
-        const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
         const finePointer = window.matchMedia("(pointer: fine)");
         const isMobile =
           window.innerWidth < 768 || (window.innerHeight < 500 && !finePointer.matches);
@@ -591,11 +586,10 @@ export default function NeuralNetworkScene({
           pointer.ty = -(event.clientY / window.innerHeight) * 2 + 1;
         };
 
-        // Smooth click / mobile touch emerald ripple without interfering with page controls
+        // Smooth click / mobile touch plasma ripple without interfering with page controls
         let nextPulseToSpawn = 0;
         const triggerRipple = (clientX: number, clientY: number) => {
-          const isReduced = motionQuery.matches && !forceMotionRef.current;
-          if (isReduced || state.current.paused) return;
+          if (state.current.paused) return;
           const nx = (clientX / window.innerWidth) * 2 - 1;
           const ny = -(clientY / window.innerHeight) * 2 + 1;
           clickRipple.position.set(nx * 5.2, ny * 3.1, 0.4);
@@ -655,14 +649,11 @@ export default function NeuralNetworkScene({
 
           const delta = last ? Math.min((now - last) / 1000, 0.05) : 0;
           last = now;
-          const isReduced = motionQuery.matches && !forceMotionRef.current;
-          const isStatic = isReduced || state.current.paused;
+          const isStatic = state.current.paused;
           if (!isStatic) elapsed += delta;
 
           // Progressive neural assembly bloom after intro opens
-          if (isReduced) {
-            introBloom = 1;
-          } else if (introReadyRef.current) {
+          if (introReadyRef.current) {
             introBloom = Math.min(1, introBloom + delta * 0.85);
           }
           const bloomEase = 1 - Math.pow(1 - introBloom, 3);
@@ -670,7 +661,7 @@ export default function NeuralNetworkScene({
           pointer.x += (pointer.tx - pointer.x) * 0.085;
           pointer.y += (pointer.ty - pointer.y) * 0.085;
 
-          const progress = isReduced ? 0 : state.current.progress;
+          const progress = state.current.progress;
           const focusIdx = state.current.focus % ACCENT_HEX.length;
           if (focusIdx !== lastFocus) {
             lastFocus = focusIdx;
@@ -973,12 +964,6 @@ export default function NeuralNetworkScene({
           }
         };
 
-        const onMotionChange = () => {
-          cancelAnimationFrame(frame);
-          frame = 0;
-          resume();
-        };
-
         const onSceneChange = () => resume();
 
         const observer = new ResizeObserver(() => {
@@ -998,7 +983,6 @@ export default function NeuralNetworkScene({
         window.addEventListener("pointerdown", onPointerDown, { passive: true });
         window.addEventListener("portfolio-scene-change", onSceneChange);
         document.addEventListener("visibilitychange", onVisibility);
-        motionQuery.addEventListener("change", onMotionChange);
         renderer.domElement.addEventListener("webglcontextlost", onContextLost);
 
         resize();
@@ -1011,7 +995,6 @@ export default function NeuralNetworkScene({
           window.removeEventListener("pointerdown", onPointerDown);
           window.removeEventListener("portfolio-scene-change", onSceneChange);
           document.removeEventListener("visibilitychange", onVisibility);
-          motionQuery.removeEventListener("change", onMotionChange);
           renderer.domElement.removeEventListener("webglcontextlost", onContextLost);
 
           innerCoreGeo.dispose();

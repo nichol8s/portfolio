@@ -13,8 +13,7 @@ export default function Cursor() {
 
   useEffect(() => {
     const fine = window.matchMedia("(pointer: fine)");
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (!fine.matches || reduced.matches) return;
+    if (!fine.matches) return;
 
     const dot = dotRef.current;
     const ring = ringRef.current;
