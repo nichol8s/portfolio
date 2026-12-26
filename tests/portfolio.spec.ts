@@ -124,8 +124,21 @@ test("all project dialogs, keyboard focus, verified links, and resume", async ({
     await expect(trigger).toBeFocused();
   }
 
-  // Verify Radiology Report Generation links directly to its GitHub repository (archive & dialog)
-  const radiologyArchiveLink = page.locator(".archive-item").filter({ hasText: /Radiology Report Generation/i }).locator(".archive-repo-link");
+  // Verify flagship lineup & Conditioning System removal
+  const titles = await page.locator(".project-slide h3").allTextContents();
+  expect(titles).toEqual([
+    "ModelFlow",
+    "JARVIS",
+    "E-Learning Engagement Detection System",
+    "EcoDrive",
+  ]);
+  await expect(page.getByText(/Conditioning System/i)).toHaveCount(0);
+
+  // Verify Radiology Report Generation links directly to its GitHub repository & displays reported metric
+  const radiologyItem = page.locator(".archive-item").filter({ hasText: /Radiology Report Generation/i });
+  await expect(radiologyItem).toContainText(/Mean RES 0\.3547/i);
+  await expect(radiologyItem).toContainText(/~42% vs baseline/i);
+  const radiologyArchiveLink = radiologyItem.locator(".archive-repo-link");
   await expect(radiologyArchiveLink).toBeVisible();
   await expect(radiologyArchiveLink).toHaveAttribute("href", "https://github.com/nichol8s/Radiology-Kaggle-Project");
   await expect(radiologyArchiveLink).toHaveAttribute("target", "_blank");
@@ -133,13 +146,16 @@ test("all project dialogs, keyboard focus, verified links, and resume", async ({
 
   // Verify showcase outcomes & direct repo links appear only where verified in projects.ts
   await expect(page.locator(".project-outcome-inline")).toHaveCount(4);
-  await expect(page.locator(".project-repo-link")).toHaveCount(3);
-  await expect(page.locator(".archive-repo-link")).toHaveCount(5);
+  await expect(page.locator(".project-repo-link")).toHaveCount(4);
+  await expect(page.locator(".archive-repo-link")).toHaveCount(4);
 
   const radiologyRow = page.locator(".archive-row, .art-button").filter({ hasText: /Radiology Report Generation/i }).first();
   await radiologyRow.scrollIntoViewIfNeeded();
   await radiologyRow.click();
   await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.getByRole("dialog")).toContainText(/mean RES 0\.3547/i);
+  await expect(page.getByRole("dialog")).toContainText(/42%/);
+  await expect(page.getByRole("dialog")).toContainText(/not clinically validated/i);
   const radiologyGithub = page.getByRole("dialog").getByRole("link", { name: /View on GitHub/i });
   await expect(radiologyGithub).toBeVisible();
   await expect(radiologyGithub).toHaveAttribute("href", "https://github.com/nichol8s/Radiology-Kaggle-Project");
@@ -152,13 +168,60 @@ test("all project dialogs, keyboard focus, verified links, and resume", async ({
 
   await expect(page.locator(".contact-cta-btn")).toHaveAttribute(
     "href",
-    "https://mail.google.com/mail/?view=cm&fs=1&to=nikhil080305@gmail.com"
+    "mailto:nikhil080305@gmail.com"
   );
-  await expect(page.locator(".contact-cta-btn")).toHaveAttribute("target", "_blank");
-  await expect(page.locator(".contact-cta-btn")).toHaveAttribute("rel", "noopener noreferrer");
   const resume = await request.get("/resume.pdf");
   expect(resume.ok()).toBe(true);
   expect(resume.headers()["content-type"]).toContain("application/pdf");
+});
+
+test("carousel jump controls open exact matching project and show final card unclipped at 1357x936", async ({ page }) => {
+  await page.setViewportSize({ width: 1357, height: 936 });
+  await page.goto("/");
+  const skip = page.getByRole("button", { name: /Skip intro/i });
+  if (await skip.isVisible({ timeout: 3000 }).catch(() => false)) await skip.click();
+  await expect(page.locator(".intro-loader")).toBeHidden({ timeout: 9000 });
+
+  await page.locator(".projects-stage").scrollIntoViewIfNeeded();
+  await page.waitForTimeout(500);
+
+  const expected = [
+    "ModelFlow",
+    "JARVIS",
+    "E-Learning Engagement Detection System",
+    "EcoDrive",
+  ];
+
+  for (let i = 0; i < expected.length; i++) {
+    const jumpBtn = page.locator(".stage-jump-btn").nth(i);
+    await jumpBtn.click();
+    await page.waitForTimeout(950);
+
+    const slide = page.locator(".project-slide").nth(i);
+    const box = await slide.boundingBox();
+    expect(box, `Slide ${expected[i]} bounding box missing`).not.toBeNull();
+    if (i === expected.length - 1 && box) {
+      expect(box.x, "Final EcoDrive card clipped on left").toBeGreaterThanOrEqual(-2);
+      expect(box.x + box.width, "Final EcoDrive card clipped on right").toBeLessThanOrEqual(1357 + 2);
+      await page.screenshot({ path: "test-results/screenshots/1357-slide-ecodrive.png" });
+    }
+    if (i === 1) {
+      await page.screenshot({ path: "test-results/screenshots/1357-slide-jarvis.png" });
+    }
+
+    await slide.locator(".art-button").click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(page.locator("#dialog-title")).toHaveText(expected[i]);
+    if (i === 1) {
+      await expect(page.getByRole("dialog").getByRole("link", { name: /View on GitHub/i })).toHaveAttribute(
+        "href",
+        "https://github.com/nichol8s/JARVIS"
+      );
+      await page.screenshot({ path: "test-results/screenshots/1357-dialog-jarvis.png" });
+    }
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toBeHidden();
+  }
 });
 
 test("continuous neural network motion, pause/resume, and reversible scrolling", async ({ page }) => {
@@ -237,9 +300,9 @@ test("skip intro dismisses loader immediately without blocking the page", async 
   await expect(page.getByRole("link", { name: "Explore work", exact: true })).toBeVisible();
 });
 
-for (const width of [1440, 390]) {
+for (const [width, height] of [[1357, 936], [1440, 960], [390, 844]] as const) {
   test(`About to Education transition has clean separation with zero overlap at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: width < 768 ? 844 : 960 });
+    await page.setViewportSize({ width, height });
     await page.goto("/");
     const loader = page.locator(".intro-loader");
     if (await loader.isVisible().catch(() => false)) {
@@ -283,10 +346,21 @@ for (const width of [1440, 390]) {
       `about-heading bottom (${rects.aboutHeadingBottom}) overflowed #about bottom (${rects.aboutBottom}) at ${width}px`
     ).toBeLessThanOrEqual(rects.aboutBottom + 1);
     expect(rects.eduHeadingTop).toBeGreaterThan(rects.eduKickerTop);
+    const minRevealOpacity = await page.evaluate(() => {
+      const lines = Array.from(document.querySelectorAll("#education .reveal-line"));
+      return Math.min(...lines.map((el) => parseFloat(getComputedStyle(el).opacity)));
+    });
+    expect(minRevealOpacity, `Education reveal line too faint at ${width}px`).toBeGreaterThanOrEqual(0.25);
   });
 }
 
-test("WebGL failure shows SVG neural fallback and leaves content usable", async ({ page }) => {
+test("WebGL failure shows SVG neural fallback cleanly without noisy Three.js console errors", async ({ page }) => {
+  const webglErrors: string[] = [];
+  page.on("console", (msg) => {
+    if (msg.type() === "error" && /webgl|three/i.test(msg.text())) {
+      webglErrors.push(msg.text());
+    }
+  });
   await page.addInitScript(() => {
     try { sessionStorage.setItem("nb-portfolio-intro-seen-v1", "1"); } catch {}
     const original = HTMLCanvasElement.prototype.getContext;
@@ -298,6 +372,7 @@ test("WebGL failure shows SVG neural fallback and leaves content usable", async 
   await page.goto("/");
   await expect(page.locator(".intro-loader")).toBeHidden({ timeout: 9000 });
   await expect(page.locator(".sculpture-fallback")).toBeVisible();
+  expect(webglErrors).toEqual([]);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.getByRole("link", { name: "Explore work", exact: true }).click();
   await page.getByRole("button", { name: /Explore AI Model Generation/ }).click();
@@ -305,7 +380,7 @@ test("WebGL failure shows SVG neural fallback and leaves content usable", async 
 });
 
 for (const width of [1440, 390]) {
-  test(`Gmail button, contact links, and non-intercepting background at ${width}px`, async ({ page, context }) => {
+  test(`Email mailto CTA, copy fallback, secondary Gmail link, and non-intercepting background at ${width}px`, async ({ page, context }) => {
     await page.setViewportSize({ width, height: width < 768 ? 844 : 900 });
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     const errors: string[] = [];
@@ -324,14 +399,18 @@ for (const width of [1440, 390]) {
     );
     expect(bgNonBlocking).toBe(true);
 
-    // Verify Gmail Compose button opens a new tab with the exact URL
+    // Verify primary Email CTA uses standard mailto: (works without Google sign-in)
     const emailBtn = page.locator(".contact-cta-btn");
-    await expect(emailBtn).toHaveAttribute(
+    await expect(emailBtn).toHaveAttribute("href", "mailto:nikhil080305@gmail.com");
+
+    // Verify secondary Open in Gmail Compose link still works cleanly in a new tab
+    const gmailLink = page.locator(".contact-gmail-link");
+    await expect(gmailLink).toHaveAttribute(
       "href",
       "https://mail.google.com/mail/?view=cm&fs=1&to=nikhil080305@gmail.com"
     );
-    await expect(emailBtn).toHaveAttribute("target", "_blank");
-    await expect(emailBtn).toHaveAttribute("rel", "noopener noreferrer");
+    await expect(gmailLink).toHaveAttribute("target", "_blank");
+    await expect(gmailLink).toHaveAttribute("rel", "noopener noreferrer");
 
     const requestedUrls: string[] = [];
     await context.route("https://mail.google.com/**", (route) => {
@@ -341,7 +420,7 @@ for (const width of [1440, 390]) {
 
     const [popup] = await Promise.all([
       context.waitForEvent("page"),
-      emailBtn.click(),
+      gmailLink.click(),
     ]);
     await popup.waitForLoadState("domcontentloaded");
     await popup.close();

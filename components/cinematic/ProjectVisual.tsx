@@ -2,6 +2,7 @@
 
 import type { CSSProperties } from "react";
 import type { ProjectData } from "./projects";
+import JarvisVisual from "./JarvisVisual";
 
 function ModelFlowDiagram() {
   return (
@@ -223,10 +224,11 @@ export default function ProjectVisual({ project, compact = false }: { project: P
 
       <div className="art-form">
         {project.visualKind === "modelflow" && <ModelFlowDiagram />}
+        {project.visualKind === "jarvis" && <JarvisVisual compact={compact} />}
         {project.visualKind === "engagement" && <EngagementDiagram />}
         {project.visualKind === "ecodrive" && <EcoDriveDiagram />}
         {project.visualKind === "machining" && <MachiningDiagram />}
-        {!["modelflow", "engagement", "ecodrive", "machining"].includes(project.visualKind) && (
+        {!["modelflow", "jarvis", "engagement", "ecodrive", "machining"].includes(project.visualKind) && (
           <GenericArchDiagram project={project} />
         )}
       </div>

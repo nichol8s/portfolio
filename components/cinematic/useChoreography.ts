@@ -158,20 +158,20 @@ export function useChoreography(
         );
       });
 
-      // Dramatic masked typography reveals
+      // Crisp, legible typography reveals (never trapped as thin masked fragments)
       gsap.utils.toArray<HTMLElement>(".reveal-line").forEach((line) => {
         gsap.fromTo(
           line,
-          { yPercent: 112, rotate: 2.5 },
+          { yPercent: 34, opacity: 0.28 },
           {
             yPercent: 0,
-            rotate: 0,
+            opacity: 1,
             ease: "none",
             scrollTrigger: {
               trigger: line.parentElement,
-              start: "top 95%",
-              end: "top 62%",
-              scrub: 0.4,
+              start: "top 92%",
+              end: "top 72%",
+              scrub: 0.22,
             },
           }
         );
@@ -284,7 +284,12 @@ export function useChoreography(
         const stage = root.current?.querySelector<HTMLElement>(".projects-stage");
         const slides = gsap.utils.toArray<HTMLElement>(".project-slide");
         if (track && stage && slides.length > 1) {
-          const getDistance = () => Math.max(0, track.scrollWidth - window.innerWidth + 120);
+          const getDistance = () => {
+            const lastSlide = slides[slides.length - 1];
+            const railClearance = window.innerWidth >= 1200 ? 116 : 64;
+            const lastRight = lastSlide.offsetLeft + lastSlide.offsetWidth;
+            return Math.max(0, lastRight - window.innerWidth + railClearance);
+          };
 
           const horizTween = gsap.to(track, {
             x: () => -getDistance(),
@@ -295,7 +300,7 @@ export function useChoreography(
               end: () => `+=${Math.max(1400, getDistance())}`,
               pin: true,
               pinSpacing: true,
-              scrub: 0.65,
+              scrub: 0.2,
               invalidateOnRefresh: true,
               onUpdate: (self) => {
                 const bar = root.current?.querySelector<HTMLElement>(".stage-progress-fill");
@@ -308,6 +313,19 @@ export function useChoreography(
               },
             },
           });
+
+          const onJumpSlide = (event: Event) => {
+            const st = horizTween.scrollTrigger;
+            if (!st) return;
+            const detail = (event as CustomEvent<{ index: number }>).detail;
+            const idx = Math.max(0, Math.min(slides.length - 1, detail?.index ?? 0));
+            const dist = getDistance();
+            const slideLeft = slides[idx].offsetLeft - (slides[0]?.offsetLeft ?? 0);
+            const progress = dist > 0 ? Math.max(0, Math.min(1, slideLeft / dist)) : 0;
+            const targetY = st.start + progress * (st.end - st.start);
+            window.scrollTo({ top: targetY, behavior: "smooth" });
+          };
+          window.addEventListener("portfolio-jump-slide", onJumpSlide);
 
           // Parallax giant editorial numbers & reveal diagrams as each slide glides through
           slides.forEach((slide) => {
@@ -333,7 +351,7 @@ export function useChoreography(
             if (art) {
               gsap.fromTo(
                 art,
-                { scale: 0.9, rotateY: 8 },
+                { scale: 0.94, rotateY: 5 },
                 {
                   scale: 1,
                   rotateY: 0,
@@ -342,13 +360,17 @@ export function useChoreography(
                     trigger: slide,
                     containerAnimation: horizTween,
                     start: "left 92%",
-                    end: "left 38%",
+                    end: "left 42%",
                     scrub: true,
                   },
                 }
               );
             }
           });
+
+          return () => {
+            window.removeEventListener("portfolio-jump-slide", onJumpSlide);
+          };
         }
       });
 

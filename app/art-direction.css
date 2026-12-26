@@ -2115,6 +2115,359 @@ h2, .hero-role, .loader-greeting, .loader-finale-word { color: var(--text); text
   }
 }
 
+/* ============================================================================
+   QA PASS: JARVIS REACTOR, CAROUSEL RELIABILITY, NAVBAR SHIELD & EMAIL FALLBACK
+   ============================================================================ */
+
+/* --- Prevent outgoing text peeking behind/above fixed floating navbar (desktop) --- */
+.navigation {
+  background: rgba(9, 9, 8, 0.96);
+}
+
+.navigation::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 92px;
+  background: linear-gradient(180deg, rgba(5, 5, 5, 0.92) 0%, rgba(5, 5, 5, 0.6) 62%, transparent 100%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Descender-safe heading reveal mask */
+.line-mask {
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+/* Keep flagship slides comfortably inside viewport (including 1357x936) & clear of rail */
+.slide-inner {
+  position: relative;
+  z-index: 2;
+}
+
+.art-button,
+.project-info {
+  pointer-events: auto;
+}
+
+@media (min-width: 1024px) {
+  .project-slide {
+    width: min(78vw, 1080px);
+  }
+  .projects-track {
+    gap: 4.5vw;
+    padding: 0 7.3%;
+  }
+}
+
+/* Accessible flagship slide jump buttons in progress bar */
+.stage-slide-jumps {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stage-jump-btn {
+  padding: 5px 9px;
+  border-radius: 8px;
+  border: 1px solid #353527;
+  background: rgba(12, 12, 11, 0.85);
+  color: #CECDC4;
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+}
+
+.stage-jump-btn:hover,
+.stage-jump-btn:focus-visible {
+  border-color: #F5E642;
+  background: rgba(245, 230, 66, 0.14);
+  color: #F5E642;
+}
+
+/* Archive inline outcome subtitle (e.g. Radiology reported metric) */
+.archive-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.archive-outcome-note {
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: #F5E642;
+  line-height: 1.4;
+}
+
+/* Contact mailto fallback caption & secondary Gmail link */
+.contact-fallback-note {
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #C2C1B7;
+  margin-top: -6px;
+}
+
+.contact-secondary-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
+}
+
+.contact-gmail-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono), monospace;
+  font-size: 11.5px;
+  color: #CECDC4;
+  text-decoration: underline;
+  text-decoration-color: rgba(245, 230, 66, 0.35);
+  text-underline-offset: 4px;
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
+}
+
+.contact-gmail-link:hover,
+.contact-gmail-link:focus-visible {
+  color: #F5E642;
+  text-decoration-color: #F5E642;
+}
+
+/* --- Custom JARVIS AI Reactor Visualization --- */
+.kind-jarvis { --proj-accent: #FFF45C !important; background: radial-gradient(ellipse at 50% 48%, #222010, #050505 78%); }
+.kind-engagement { --proj-accent: #FFB52E !important; background: radial-gradient(ellipse at 60% 38%, #1A1A12, #070706 76%); }
+.kind-ecodrive { --proj-accent: #B88A24 !important; background: radial-gradient(ellipse at 40% 58%, #1E170B, #080705 76%); }
+
+.jarvis-reactor {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 900px;
+  cursor: pointer;
+}
+
+.jarvis-svg {
+  width: 100%;
+  height: auto;
+  max-height: 296px;
+  display: block;
+  overflow: visible;
+  transform: translate3d(var(--jx, 0px), var(--jy, 0px), 0) rotateX(var(--jrx, 0deg)) rotateY(var(--jry, 0deg));
+  transition: transform 0.25s ease-out;
+  will-change: transform;
+}
+
+.jarvis-reactor.is-compact .jarvis-svg {
+  max-height: 224px;
+}
+
+.jv-ambient { opacity: 0.72; animation: jv-breathe 4.4s ease-in-out infinite; }
+.jv-core-halo { animation: jv-breathe 2.8s ease-in-out infinite; }
+.jv-core-heart { animation: jv-breathe 2s ease-in-out infinite reverse; }
+
+.jv-core-title {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  fill: #FFFBE0;
+}
+
+.jv-core-sub {
+  font-family: var(--font-mono), monospace;
+  font-size: 5.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  fill: #F5E642;
+}
+
+.jv-node-label {
+  font-family: var(--font-mono), monospace;
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  fill: #E6E5DB;
+}
+
+.jv-node-dot { animation: jv-node-blink 2.4s ease-in-out infinite; }
+
+.jv-meta-text {
+  font-family: var(--font-mono), monospace;
+  font-size: 7px;
+  letter-spacing: 0.14em;
+  fill: #B4B3A8;
+}
+
+.jv-ring { transform-box: view-box; opacity: 0.3; transition: opacity 0.6s ease; }
+.jarvis-reactor.is-active .jv-ring { opacity: 1; }
+.jarvis-reactor.is-active .jv-ring-outer { animation: jv-spin-cw 34s linear infinite; }
+.jarvis-reactor.is-active .jv-ring-mid { animation: jv-spin-ccw 22s linear infinite; }
+.jarvis-reactor.is-active .jv-ring-inner { animation: jv-spin-cw 14s linear infinite; }
+.jv-pulse-line { animation: jv-flow 2.8s linear infinite; }
+
+.jv-wave-bar {
+  fill: #F5E642;
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0.85;
+}
+
+.jarvis-reactor.is-active .jv-wave-bar { animation: jv-wave 1.15s ease-in-out infinite alternate; }
+.jarvis-reactor:hover .jv-wave-bar,
+.jarvis-reactor.is-surging .jv-wave-bar { fill: #FFF45C; animation-duration: 0.6s; }
+
+.jv-surge-ring { opacity: 0; transform: scale(0.9); pointer-events: none; }
+.jarvis-reactor.is-surging .jv-surge-ring { animation: jv-surge 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+@keyframes jv-spin-cw { to { transform: rotate(360deg); } }
+@keyframes jv-spin-ccw { to { transform: rotate(-360deg); } }
+@keyframes jv-breathe { 0%, 100% { opacity: 0.62; } 50% { opacity: 1; } }
+@keyframes jv-flow { from { stroke-dashoffset: 102; } to { stroke-dashoffset: 0; } }
+@keyframes jv-wave { 0% { transform: scaleY(0.32); opacity: 0.52; } 100% { transform: scaleY(1.22); opacity: 1; } }
+@keyframes jv-node-blink { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+@keyframes jv-surge { 0% { transform: scale(0.95); opacity: 0.85; } 100% { transform: scale(2.85); opacity: 0; } }
+
+/* --- Rich Case-Study Modal Sections (JARVIS & Future Flagships) --- */
+.dialog-subtitle {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 16px;
+  color: #F5E642 !important;
+  margin: -4px 0 12px !important;
+  letter-spacing: -0.01em;
+}
+
+.dialog-status-note {
+  font-family: var(--font-mono), monospace !important;
+  font-size: 11px !important;
+  letter-spacing: 0.04em;
+  color: #CECDC4 !important;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid #29291F;
+  background: rgba(20, 20, 16, 0.72);
+  margin: -4px 0 16px !important;
+}
+
+.arch-flow-grid {
+  list-style: none;
+  padding: 0 !important;
+  margin: 0 0 8px !important;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.arch-flow-step {
+  padding: 14px 16px;
+  border-radius: var(--radius-inner);
+  border: 1px solid #29291F;
+  background: rgba(20, 20, 16, 0.74);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.arch-flow-num {
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: #F5E642;
+}
+
+.arch-flow-step strong {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: #F4F3EC;
+}
+
+.arch-flow-step p {
+  font-size: 13px !important;
+  line-height: 1.55 !important;
+  color: #CECDC4 !important;
+  margin: 0 !important;
+}
+
+.challenge-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.challenge-card {
+  padding: 16px 18px;
+  border-radius: var(--radius-inner);
+  border: 1px solid #29291F;
+  background: rgba(12, 12, 11, 0.8);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.challenge-label {
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #B4B3A8;
+}
+
+.challenge-label.is-solution {
+  color: #F5E642;
+  margin-top: 6px;
+}
+
+.challenge-card strong {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: #F4F3EC;
+  line-height: 1.4;
+}
+
+.challenge-card p {
+  font-size: 13.5px !important;
+  line-height: 1.6 !important;
+  color: #CECDC4 !important;
+  margin: 0 !important;
+}
+
+.dialog-roadmap-section {
+  margin-top: 24px;
+  padding: 18px 20px;
+  border-radius: var(--radius-inner);
+  border: 1px dashed #3A3828;
+  background: rgba(12, 12, 11, 0.55);
+}
+
+.dialog-roadmap-section h3 {
+  margin-top: 0 !important;
+  color: #D2D1C8 !important;
+}
+
+.roadmap-list {
+  color: #CECDC4 !important;
+  font-size: 14px !important;
+}
+
+@media (max-width: 767px) {
+  .arch-flow-grid,
+  .challenge-grid {
+    grid-template-columns: 1fr;
+  }
+  .jv-meta-text {
+    font-size: 6.5px;
+  }
+}
+
 /* --- Mobile & Tablet Responsiveness Polish (preserves desktop >= 1024px) --- */
 html,
 body,

@@ -103,7 +103,7 @@ export default function Portfolio() {
   useEffect(() => {
     if (!project || !dialog.current) return;
     const modal = dialog.current;
-    modal.showModal();
+    if (!modal.open) modal.showModal();
     const trapFocus = (event: KeyboardEvent) => {
       if (event.key !== "Tab") return;
       const controls = modal.querySelectorAll<HTMLElement>('button, a[href], [tabindex="0"]');
@@ -126,7 +126,7 @@ export default function Portfolio() {
         window.clearTimeout(closeTimer.current);
         closeTimer.current = null;
       }
-      modal.close();
+      if (modal.open) modal.close();
       document.body.style.overflow = previous;
       returnFocus.current?.focus({ preventScroll: true });
     };
@@ -163,6 +163,10 @@ export default function Portfolio() {
         { scale: 1, rotate: 0, duration: 0.65, ease: "back.out(1.7)", overwrite: true }
       );
     }
+  };
+
+  const jumpToSlide = (index: number) => {
+    window.dispatchEvent(new CustomEvent("portfolio-jump-slide", { detail: { index } }));
   };
 
   const toggleMotion = () => {
@@ -471,7 +475,7 @@ export default function Portfolio() {
                         <p className="project-desc">{item.shortDesc}</p>
                         {item.achievement && (
                           <span className="award">
-                            ✦ {item.number === "03" ? "National runner-up · Srishti 2025" : item.achievement}
+                            ✦ {item.visualKind === "ecodrive" ? "National runner-up · Srishti 2025" : item.achievement}
                           </span>
                         )}
                         {item.outcome && (
@@ -508,12 +512,25 @@ export default function Portfolio() {
               ))}
             </div>
 
-            <div className="stage-progress-wrap" aria-hidden="true">
-              <span className="stage-counter">01 / 04</span>
-              <div className="stage-progress-bar">
+            <div className="stage-progress-wrap">
+              <span className="stage-counter" aria-hidden="true">01 / 04</span>
+              <div className="stage-progress-bar" aria-hidden="true">
                 <div className="stage-progress-fill" />
               </div>
-              <span className="stage-hint">SCROLL TO TRAVERSE →</span>
+              <div className="stage-slide-jumps" role="group" aria-label="Jump to flagship project">
+                {showcaseProjects.map((item, idx) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className="stage-jump-btn"
+                    onClick={() => jumpToSlide(idx)}
+                    aria-label={`Jump to ${item.displayTitle}`}
+                  >
+                    {item.number}
+                  </button>
+                ))}
+              </div>
+              <span className="stage-hint" aria-hidden="true">SCROLL TO TRAVERSE →</span>
             </div>
           </div>
 
@@ -532,7 +549,12 @@ export default function Portfolio() {
                     className="archive-row"
                   >
                     <span className="archive-number">{item.number}</span>
-                    <span className="archive-title">{item.displayTitle}</span>
+                    <span className="archive-title-group">
+                      <span className="archive-title">{item.displayTitle}</span>
+                      {item.outcomeShort && (
+                        <span className="archive-outcome-note">{item.outcomeShort}</span>
+                      )}
+                    </span>
                     <small>{item.category}</small>
                     <ArrowUpRight size={20} aria-hidden="true" />
                   </button>
@@ -592,27 +614,39 @@ export default function Portfolio() {
               <Magnetic strength={0.22}>
                 <a
                   className="button primary contact-cta-btn"
-                  href="https://mail.google.com/mail/?view=cm&fs=1&to=nikhil080305@gmail.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href="mailto:nikhil080305@gmail.com"
+                  aria-label="Send an email to nikhil080305@gmail.com using your default mail app"
                   data-cursor="EMAIL"
                 >
                   <span>Send me an email</span>
-                  <ArrowUpRight size={19} />
+                  <ArrowUpRight size={19} aria-hidden="true" />
                 </a>
               </Magnetic>
+              <p className="contact-fallback-note">
+                Opens your default mail app — or copy the address below.
+              </p>
               <div className="contact-direct-meta">
                 <a className="contact-direct-address" href="mailto:nikhil080305@gmail.com">
                   nikhil080305@gmail.com
                 </a>
                 <button type="button" className="copy-email" onClick={copyEmail}>
-                  {copied ? <Check size={13} /> : <Copy size={13} />}
+                  {copied ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
                   <span>{copied ? "Copied" : "Copy email"}</span>
                 </button>
               </div>
-              <a className="contact-phone-link" href="tel:+918891941923">
-                +91 8891941923 <ArrowUpRight size={14} />
-              </a>
+              <div className="contact-secondary-links">
+                <a className="contact-phone-link" href="tel:+918891941923">
+                  +91 8891941923 <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+                <a
+                  className="contact-gmail-link"
+                  href="https://mail.google.com/mail/?view=cm&fs=1&to=nikhil080305@gmail.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Open in Gmail <ArrowUpRight size={13} aria-hidden="true" />
+                </a>
+              </div>
             </div>
           </div>
         </section>
@@ -652,8 +686,10 @@ export default function Portfolio() {
             </button>
             <span className="eyebrow">{project.number} / {project.category}</span>
             <h2 id="dialog-title">{project.displayTitle}</h2>
+            {project.subtitle && <p className="dialog-subtitle">{project.subtitle}</p>}
             {project.achievement && <p className="award">✦ {project.achievement}</p>}
             <p className="dialog-intro">{project.shortDesc}</p>
+            {project.statusNote && <p className="dialog-status-note">{project.statusNote}</p>}
             {project.githubUrl && project.repoName && (
               <div className="dialog-repo-meta">
                 <span>Repository</span>
@@ -694,15 +730,57 @@ export default function Portfolio() {
               </div>
             )}
 
+            {project.architectureFlow && project.architectureFlow.length > 0 && (
+              <div className="dialog-arch-section">
+                <h3>System architecture flow</h3>
+                <ol className="arch-flow-grid">
+                  {project.architectureFlow.map((stage, idx) => (
+                    <li key={stage.step} className="arch-flow-step">
+                      <span className="arch-flow-num">0{idx + 1}</span>
+                      <strong>{stage.step}</strong>
+                      <p>{stage.detail}</p>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+
             {project.features.length > 0 && (
               <>
-                <h3>Key capabilities</h3>
+                <h3>Implemented capabilities</h3>
                 <ul>
                   {project.features.map((feature) => (
                     <li key={feature}>{feature}</li>
                   ))}
                 </ul>
               </>
+            )}
+
+            {project.challenges && project.challenges.length > 0 && (
+              <div className="dialog-challenges-section">
+                <h3>Engineering challenges &amp; solutions</h3>
+                <div className="challenge-grid">
+                  {project.challenges.map((item) => (
+                    <div key={item.challenge} className="challenge-card">
+                      <span className="challenge-label">Challenge</span>
+                      <strong>{item.challenge}</strong>
+                      <span className="challenge-label is-solution">Solution</span>
+                      <p>{item.solution}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {project.roadmap && project.roadmap.length > 0 && (
+              <div className="dialog-roadmap-section">
+                <h3>Planned / future development</h3>
+                <ul className="roadmap-list">
+                  {project.roadmap.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
             )}
 
             {project.tech.length > 0 && (

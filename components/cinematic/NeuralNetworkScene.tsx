@@ -49,6 +49,17 @@ export default function NeuralNetworkScene({
         if (disposed || !hostRef.current) return;
         const element = hostRef.current;
 
+        // Pre-flight WebGL check avoids noisy Three.js console errors in WebGL-less environments
+        const probe = document.createElement("canvas");
+        const probeGl =
+          probe.getContext("webgl2", { failIfMajorPerformanceCaveat: false }) ||
+          probe.getContext("webgl", { failIfMajorPerformanceCaveat: false }) ||
+          probe.getContext("experimental-webgl", { failIfMajorPerformanceCaveat: false });
+        if (!probeGl) {
+          element.dataset.fallback = "true";
+          return;
+        }
+
         let renderer: InstanceType<typeof THREE.WebGLRenderer>;
         try {
           renderer = new THREE.WebGLRenderer({
