@@ -1681,11 +1681,439 @@ h2, .hero-role, .loader-greeting, .loader-finale-word { color: var(--text); text
 .arch-label-xs { fill: #A3A39A; }
 .award { color: #E2D48E; }
 .art-coordinate { color: #A3A39A; }
-.about, .education-section, .expertise, .projects { background: linear-gradient(180deg, rgba(5, 5, 5, 0.68), rgba(12, 12, 11, 0.78)); }
-.contact { background: linear-gradient(180deg, rgba(12, 12, 11, 0.62), rgba(5, 5, 5, 0.34)); }
+.about, .education-section, .expertise, .projects { background: linear-gradient(180deg, rgba(5, 5, 5, 0.66) 0%, rgba(12, 12, 11, 0.78) 20%, rgba(12, 12, 11, 0.78) 80%, rgba(5, 5, 5, 0.66) 100%); }
+.contact { background: linear-gradient(180deg, rgba(5, 5, 5, 0.66) 0%, rgba(12, 12, 11, 0.52) 48%, rgba(5, 5, 5, 0.42) 100%); }
 .contact-outline { color: #F5E642; text-shadow: none; }
 .contact-cta-panel { background: linear-gradient(145deg, rgba(20, 20, 16, 0.88), rgba(5, 5, 5, 0.72)); border-color: #29291F; box-shadow: inset 0 1px 0 rgba(255, 251, 224, 0.05); }
 .cert-item { background: transparent; box-shadow: none; border-color: transparent; border-top: 1px solid #29291F; border-radius: 0; padding: 20px 4px; }
+
+/* ============================================================================
+   READABILITY, TRANSITION SEAMLESSNESS & PROJECT OUTCOME/REPO REFINEMENTS
+   Preserves Plasma Yellow palette, Sora/Inter/IBM Plex Mono, and motion system.
+   ============================================================================ */
+
+/* --- Enlarged, brighter body copy (distinct from smaller technical labels) --- */
+.hero-description {
+  font-size: clamp(15.5px, 1.15vw, 17px);
+  line-height: 1.72;
+  color: #D2D1C8;
+}
+
+.about-content > p:nth-child(2) {
+  font-size: clamp(15.5px, 1.1vw, 17px);
+  line-height: 1.8;
+  color: #CECDC4;
+}
+
+.highlight-row p {
+  font-size: clamp(14px, 1vw, 15.5px);
+  line-height: 1.65;
+  color: #F0EFE7;
+}
+
+.education-heading > p,
+.projects-heading p {
+  font-size: clamp(14.5px, 1.05vw, 16px);
+  line-height: 1.72;
+  color: #C9C8BF;
+  max-width: 390px;
+}
+
+.timeline-institution {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #C9C8BF;
+}
+
+.timeline-detail,
+.timeline-submilestone p {
+  font-size: clamp(14px, 1vw, 15.5px);
+  line-height: 1.72;
+  color: #CECDC4;
+}
+
+.submilestone-org {
+  color: #E2E1D7;
+}
+
+.cert-item h4 {
+  font-size: 15.5px;
+  line-height: 1.4;
+}
+
+.cert-item span {
+  font-size: 11.5px;
+  color: #F5E642;
+}
+
+.capability-body p {
+  font-size: clamp(15px, 1.08vw, 16.5px);
+  line-height: 1.72;
+  color: #D0CFC6;
+}
+
+.capability-body > span {
+  font-size: 12px;
+  line-height: 1.7;
+  color: #BDBCB1;
+}
+
+.project-info p {
+  font-size: clamp(14.5px, 1.02vw, 15.5px);
+  line-height: 1.7;
+  color: #CECDC4;
+  max-width: 420px;
+}
+
+.project-info .project-subtitle {
+  font-size: clamp(14px, 1vw, 15.5px);
+  line-height: 1.5;
+  color: #F0EFE7;
+}
+
+.contact-desc {
+  font-size: clamp(16px, 1.35vw, 19.5px);
+  line-height: 1.7;
+  color: #D0CFC6;
+}
+
+.dialog-content p,
+.dialog-content ul {
+  font-size: clamp(15px, 1.04vw, 16px);
+  line-height: 1.76;
+  color: #D4D3CA;
+}
+
+.dialog-content .dialog-intro {
+  font-size: clamp(17px, 1.28vw, 19px);
+  line-height: 1.62;
+  color: #F4F3EC;
+}
+
+/* --- Brighter, clearer small labels & metadata (still subordinate to body copy) --- */
+.muted {
+  color: #A5A49A;
+}
+
+.eyebrow {
+  font-size: 11px;
+  color: #C9C8BF;
+}
+
+.section-kicker {
+  font-size: 11.5px;
+  color: #D5D4CA;
+  border-top-color: rgba(245, 230, 66, 0.16);
+}
+
+.section-kicker > span:last-child {
+  color: #B4B3A8;
+}
+
+.hero-topline {
+  font-size: 11.5px;
+  color: #CECDC4;
+}
+
+.hero-socials a {
+  font-size: 11px;
+  color: #C4C3B9;
+}
+
+.network-hint small {
+  font-size: 11px;
+  color: #B8B7AC;
+}
+
+.timeline-phase,
+.timeline-location {
+  font-size: 11px;
+  color: #C6C5BB;
+}
+
+.timeline-chips span {
+  font-size: 11px;
+  color: #E6E5DB;
+  border-color: #343426;
+}
+
+.project-number {
+  font-size: 12px;
+  color: #C9C8BF;
+}
+
+.project-tech {
+  font-size: 11.5px;
+  line-height: 1.7;
+  color: #C2C1B7;
+  margin: 14px 0 16px;
+}
+
+.award {
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: #FFF45C;
+  margin-top: 12px;
+}
+
+.art-coordinate {
+  font-size: 10.5px;
+  color: #CBCAC0;
+}
+
+.art-caption {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: #D8D7CD;
+}
+
+.stage-progress-wrap {
+  font-size: 11px;
+  color: #CECDC4;
+}
+
+.stage-hint {
+  color: #C2C1B7;
+}
+
+.archive-top > span {
+  font-size: 11px;
+  color: #C4C3B9;
+}
+
+.archive-number {
+  font-size: 12px;
+  color: #B8B7AC;
+}
+
+.archive-row small {
+  font-size: 11px;
+  color: #C2C1B7;
+}
+
+.contact-phone-link {
+  font-size: 12.5px;
+  color: #C8C7BD;
+}
+
+.footer-name span,
+.footer > span {
+  font-size: 11.5px;
+  color: #B4B3A8;
+}
+
+/* --- Smooth continuous section transitions --- */
+.projects-intro-shell {
+  padding-bottom: 12px;
+}
+
+.projects-stage {
+  padding: 68px 0 52px;
+}
+
+.archive-shell {
+  padding-top: 56px;
+  padding-bottom: 88px;
+}
+
+.section-shell {
+  padding-top: 104px;
+  padding-bottom: 104px;
+}
+
+/* --- Visible verified outcomes & direct GitHub repository actions --- */
+.project-outcome-inline {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-left: 2px solid #F5E642;
+  border-radius: 0 10px 10px 0;
+  background: rgba(245, 230, 66, 0.06);
+}
+
+.outcome-label {
+  display: block;
+  font-family: var(--font-mono), monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #F5E642;
+  margin-bottom: 4px;
+}
+
+.project-outcome-inline p {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #ECEBE2;
+  max-width: 410px;
+}
+
+.project-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 20px;
+}
+
+.project-repo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: var(--radius-btn);
+  border: 1px solid rgba(245, 230, 66, 0.36);
+  background: rgba(245, 230, 66, 0.08);
+  color: #F5E642;
+  font-family: var(--font-mono), monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
+}
+
+.project-repo-link:hover,
+.project-repo-link:focus-visible {
+  background: #F5E642;
+  border-color: #F5E642;
+  color: #090906;
+  transform: translateY(-1px);
+}
+
+/* Valid semantic archive row + sibling direct GitHub link */
+.archive-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-top: 1px solid #29291F;
+  transition: border-color 0.25s ease;
+}
+
+.archive-item:last-child {
+  border-bottom: 1px solid #29291F;
+}
+
+.archive-item:hover {
+  border-top-color: rgba(245, 230, 66, 0.48);
+}
+
+.archive-item .archive-row {
+  flex: 1;
+  min-width: 0;
+  border-top: 0;
+  border-bottom: 0;
+}
+
+.archive-item .archive-row svg {
+  opacity: 0.45;
+  transition: opacity 0.25s ease, transform 0.25s ease, color 0.25s ease;
+}
+
+.archive-item .archive-row:hover svg,
+.archive-item .archive-row:focus-visible svg {
+  opacity: 1;
+}
+
+.archive-repo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-btn);
+  border: 1px solid #353527;
+  background: rgba(20, 20, 16, 0.8);
+  color: #F5E642;
+  font-family: var(--font-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+
+.archive-repo-link:hover,
+.archive-repo-link:focus-visible {
+  background: #F5E642;
+  border-color: #F5E642;
+  color: #090906;
+}
+
+/* Dialog repository reference bar */
+.dialog-repo-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 12px 14px;
+  margin-bottom: 6px;
+  border: 1px solid #2E2E22;
+  border-radius: var(--radius-tag);
+  background: rgba(20, 20, 16, 0.72);
+}
+
+.dialog-repo-meta > span {
+  font-family: var(--font-mono), monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #B4B3A8;
+}
+
+.dialog-repo-meta a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono), monospace;
+  font-size: 12.5px;
+  color: #F5E642;
+  overflow-wrap: anywhere;
+  transition: color 0.2s ease;
+}
+
+.dialog-repo-meta a:hover,
+.dialog-repo-meta a:focus-visible {
+  color: #FFF45C;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 767px) {
+  .art-coordinate {
+    font-size: 9.5px;
+  }
+  .art-caption {
+    font-size: 10.5px;
+  }
+  .project-outcome-inline p {
+    font-size: 13.5px;
+    max-width: none;
+  }
+  .project-actions {
+    gap: 12px 16px;
+  }
+  .archive-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .archive-item {
+    gap: 10px;
+  }
+  .archive-item .archive-row {
+    gap: 12px;
+    padding: 18px 0;
+  }
+  .archive-item .archive-row svg {
+    display: none;
+  }
+  .archive-repo-link {
+    padding: 7px 10px;
+    font-size: 10px;
+  }
+  .archive-shell {
+    padding-top: 40px;
+    padding-bottom: 64px;
+  }
+}
 
 /* --- Mobile & Tablet Responsiveness Polish (preserves desktop >= 1024px) --- */
 html,

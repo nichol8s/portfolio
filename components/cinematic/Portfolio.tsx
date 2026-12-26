@@ -468,20 +468,39 @@ export default function Portfolio() {
                         <span className="eyebrow">{item.category}</span>
                         <h3>{item.displayTitle}</h3>
                         {item.subtitle && <p className="project-subtitle">{item.subtitle}</p>}
-                        <p>{item.shortDesc}</p>
+                        <p className="project-desc">{item.shortDesc}</p>
                         {item.achievement && (
                           <span className="award">
                             ✦ {item.number === "03" ? "National runner-up · Srishti 2025" : item.achievement}
                           </span>
                         )}
+                        {item.outcome && (
+                          <div className="project-outcome-inline">
+                            <span className="outcome-label">Outcome</span>
+                            <p>{item.outcome}</p>
+                          </div>
+                        )}
                         <div className="project-tech">{item.tech.slice(0, 4).join(" / ")}</div>
-                        <button
-                          type="button"
-                          className="text-link"
-                          onClick={(event) => openProject(item, event.currentTarget)}
-                        >
-                          Inspect architecture <ArrowUpRight size={17} />
-                        </button>
+                        <div className="project-actions">
+                          <button
+                            type="button"
+                            className="text-link"
+                            onClick={(event) => openProject(item, event.currentTarget)}
+                          >
+                            Inspect architecture <ArrowUpRight size={17} />
+                          </button>
+                          {item.githubUrl && (
+                            <a
+                              className="project-repo-link"
+                              href={item.githubUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`View ${item.displayTitle} repository on GitHub`}
+                            >
+                              GitHub <ArrowUpRight size={15} />
+                            </a>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -505,18 +524,31 @@ export default function Portfolio() {
                 <span>Verified builds &amp; research</span>
               </div>
               {archiveProjects.map((item) => (
-                <button
-                  type="button"
-                  key={item.id}
-                  data-cursor="OPEN"
-                  onClick={(event) => openProject(item, event.currentTarget)}
-                  className="archive-row"
-                >
-                  <span className="archive-number">{item.number}</span>
-                  <span className="archive-title">{item.displayTitle}</span>
-                  <small>{item.category}</small>
-                  <ArrowUpRight size={20} />
-                </button>
+                <div key={item.id} className="archive-item">
+                  <button
+                    type="button"
+                    data-cursor="OPEN"
+                    onClick={(event) => openProject(item, event.currentTarget)}
+                    className="archive-row"
+                  >
+                    <span className="archive-number">{item.number}</span>
+                    <span className="archive-title">{item.displayTitle}</span>
+                    <small>{item.category}</small>
+                    <ArrowUpRight size={20} aria-hidden="true" />
+                  </button>
+                  {item.githubUrl && (
+                    <a
+                      className="archive-repo-link"
+                      href={item.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Open ${item.displayTitle} repository on GitHub`}
+                    >
+                      <span>GitHub</span>
+                      <ArrowUpRight size={14} aria-hidden="true" />
+                    </a>
+                  )}
+                </div>
               ))}
             </div>
           </div>
@@ -622,6 +654,19 @@ export default function Portfolio() {
             <h2 id="dialog-title">{project.displayTitle}</h2>
             {project.achievement && <p className="award">✦ {project.achievement}</p>}
             <p className="dialog-intro">{project.shortDesc}</p>
+            {project.githubUrl && project.repoName && (
+              <div className="dialog-repo-meta">
+                <span>Repository</span>
+                <a
+                  href={project.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Open ${project.repoName} repository on GitHub`}
+                >
+                  nichol8s/{project.repoName} <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+              </div>
+            )}
 
             <div className="dialog-visual">
               <ProjectVisual project={project} compact />

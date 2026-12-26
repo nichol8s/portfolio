@@ -124,7 +124,18 @@ test("all project dialogs, keyboard focus, verified links, and resume", async ({
     await expect(trigger).toBeFocused();
   }
 
-  // Verify Radiology Report Generation links directly to its GitHub repository
+  // Verify Radiology Report Generation links directly to its GitHub repository (archive & dialog)
+  const radiologyArchiveLink = page.locator(".archive-item").filter({ hasText: /Radiology Report Generation/i }).locator(".archive-repo-link");
+  await expect(radiologyArchiveLink).toBeVisible();
+  await expect(radiologyArchiveLink).toHaveAttribute("href", "https://github.com/nichol8s/Radiology-Kaggle-Project");
+  await expect(radiologyArchiveLink).toHaveAttribute("target", "_blank");
+  await expect(radiologyArchiveLink).toHaveAttribute("rel", "noopener noreferrer");
+
+  // Verify showcase outcomes & direct repo links appear only where verified in projects.ts
+  await expect(page.locator(".project-outcome-inline")).toHaveCount(4);
+  await expect(page.locator(".project-repo-link")).toHaveCount(3);
+  await expect(page.locator(".archive-repo-link")).toHaveCount(5);
+
   const radiologyRow = page.locator(".archive-row, .art-button").filter({ hasText: /Radiology Report Generation/i }).first();
   await radiologyRow.scrollIntoViewIfNeeded();
   await radiologyRow.click();

@@ -396,8 +396,8 @@ export function useChoreography(
       });
 
       // Archive rows stagger
-      gsap.from(".archive-row", {
-        x: -28,
+      gsap.from(".archive-item", {
+        x: -24,
         opacity: 0,
         duration: 0.55,
         stagger: 0.06,
