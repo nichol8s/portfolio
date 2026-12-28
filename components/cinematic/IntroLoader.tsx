@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
+import { createPlasmaIgnition } from "./PlasmaIgnition";
 
 const GREETINGS = [
   { text: "Welcome", lang: "English", split: true },
@@ -13,12 +14,13 @@ const GREETINGS = [
 
 type IntroLoaderProps = {
   forcePlay?: boolean;
+  fullMotionPreview?: boolean;
   onRevealStart: () => void;
   onComplete: () => void;
 };
 
 /**
- * Full-screen ~4.8s cinematic plasma-yellow opening sequence:
+ * Full-screen 4.7s cinematic plasma-yellow opening sequence:
  *  Welcome -> Hola -> Namaste -> നമസ്കാരം -> こんにちは -> NIKHIL BIJU reveal
  *  with smooth split/slide/scale/blur transitions, converging plasma energy
  *  particles, Skip control, Replay support, and seamless transition into the
@@ -26,6 +28,7 @@ type IntroLoaderProps = {
  */
 export default function IntroLoader({
   forcePlay = false,
+  fullMotionPreview = false,
   onRevealStart,
   onComplete,
 }: IntroLoaderProps) {
@@ -34,6 +37,7 @@ export default function IntroLoader({
   const progressBarRef = useRef<HTMLDivElement>(null);
   const counterRef = useRef<HTMLSpanElement>(null);
   const finishedRef = useRef(false);
+  const stopRef = useRef<() => void>(() => {});
   const onRevealStartRef = useRef(onRevealStart);
   const onCompleteRef = useRef(onComplete);
   const [hidden, setHidden] = useState(false);
@@ -46,6 +50,7 @@ export default function IntroLoader({
   const dismissNow = () => {
     if (finishedRef.current) return;
     finishedRef.current = true;
+    stopRef.current();
     onRevealStartRef.current();
     onCompleteRef.current();
     setHidden(true);
@@ -56,247 +61,90 @@ export default function IntroLoader({
     const canvas = canvasRef.current;
     if (!root || !canvas) return;
 
-    // Converging plasma energy particle canvas
-    const ctx = canvas.getContext("2d");
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    let w = (canvas.width = window.innerWidth * dpr);
-    let h = (canvas.height = window.innerHeight * dpr);
-    canvas.style.width = `${window.innerWidth}px`;
-    canvas.style.height = `${window.innerHeight}px`;
-
-    const particleCount = window.innerWidth < 768 ? 64 : 128;
-    const particles = Array.from({ length: particleCount }, (_, i) => {
-      const angle = (i / particleCount) * Math.PI * 2 + Math.random() * 0.4;
-      const dist = (0.28 + Math.random() * 0.58) * Math.hypot(w, h) * 0.5;
-      return {
-        angle,
-        baseDist: dist,
-        speed: 0.4 + Math.random() * 0.85,
-        size: (1.1 + Math.random() * 2.1) * dpr,
-        hue: i % 3 === 0 ? "255, 244, 92" : i % 3 === 1 ? "245, 230, 66" : "255, 181, 46",
-      };
-    });
-
-    const state = { progress: 0, burst: 0, swirl: 0 };
-    let rafId = 0;
-    let alive = true;
-
-    const onResize = () => {
-      w = canvas.width = window.innerWidth * dpr;
-      h = canvas.height = window.innerHeight * dpr;
-      canvas.style.width = `${window.innerWidth}px`;
-      canvas.style.height = `${window.innerHeight}px`;
+    finishedRef.current = false;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    // Full motion is opt-in: the named preview button or the explicit preview URL.
+    const preview = fullMotionPreview || new URLSearchParams(location.search).get("intro") === "full";
+    const useReducedMotion = reduced.matches && !preview;
+    root.dataset.motion = useReducedMotion ? "reduced" : "full";
+    let renderer: ReturnType<typeof createPlasmaIgnition> | undefined;
+    try {
+      renderer = createPlasmaIgnition(canvas);
+      renderer.draw(useReducedMotion ? 2.44 : 0);
+      root.dataset.renderer = "canvas";
+    } catch { root.dataset.renderer = "unavailable"; }
+    const state = { seconds: 0 };
+    let stopped = false;
+    let timeline: gsap.core.Timeline;
+    const finish = () => {
+      if (finishedRef.current) return;
+      finishedRef.current = true;
+      stopRef.current();
+      onRevealStartRef.current();
+      onCompleteRef.current();
+      setHidden(true);
     };
-    window.addEventListener("resize", onResize);
-
-    const drawParticles = () => {
-      if (!alive || !ctx) return;
-      ctx.clearRect(0, 0, w, h);
-      const cx = w * 0.5;
-      const cy = h * 0.5;
-      const pct = state.progress / 100;
-      const collapse = 1 - Math.pow(pct, 1.5);
-      const burstOut = state.burst * Math.hypot(w, h) * 0.65;
-
-      // Central converging plasma core halo
-      const coreR = (30 + pct * 96 + state.burst * 340) * dpr;
-      const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, coreR);
-      grad.addColorStop(0, `rgba(255, 251, 224, ${0.14 + pct * 0.24 + state.burst * 0.2})`);
-      grad.addColorStop(0.28, `rgba(245, 230, 66, ${0.14 + pct * 0.2 + state.burst * 0.14})`);
-      grad.addColorStop(0.6, `rgba(184, 138, 36, ${0.06 + pct * 0.09})`);
-      grad.addColorStop(1, "rgba(5, 5, 5, 0)");
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Subtle swirling plasma particles converging toward center
-      state.swirl += 0.011 + pct * 0.028;
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-        const a = p.angle + state.swirl * p.speed;
-        const r = Math.max(10 * dpr, p.baseDist * collapse) + burstOut * (0.4 + p.speed * 0.55);
-        const x = cx + Math.cos(a) * r;
-        const y = cy + Math.sin(a) * r;
-        const tx = cx + Math.cos(a - 0.11) * (r + 16 * dpr * pct);
-        const ty = cy + Math.sin(a - 0.11) * (r + 16 * dpr * pct);
-        const alpha = Math.max(0, Math.min(1, 0.2 + pct * 0.68 - state.burst * 0.85));
-
-        ctx.strokeStyle = `rgba(${p.hue}, ${alpha * 0.4})`;
-        ctx.lineWidth = Math.max(1, p.size * 0.5);
-        ctx.beginPath();
-        ctx.moveTo(tx, ty);
-        ctx.lineTo(x, y);
-        ctx.stroke();
-
-        ctx.fillStyle = `rgba(${p.hue}, ${alpha})`;
-        ctx.beginPath();
-        ctx.arc(x, y, p.size, 0, Math.PI * 2);
-        ctx.fill();
+    const safetyTimer = window.setTimeout(finish, 6500);
+    const onVisibility = () => { if (document.hidden) finish(); };
+    const onMotionChange = () => { if (reduced.matches) finish(); };
+    document.addEventListener("visibilitychange", onVisibility);
+    reduced.addEventListener("change", onMotionChange);
+    const duration = useReducedMotion ? 1.1 : 4.7;
+    const context = gsap.context(() => {
+      timeline = gsap.timeline({ onComplete: finish });
+      timeline.to(state, {
+        seconds: duration, duration, ease: "none",
+        onUpdate: () => {
+          if (stopped) return;
+          try { if (!useReducedMotion) renderer?.draw(state.seconds); }
+          catch { renderer?.dispose(); renderer = undefined; root.dataset.renderer = "unavailable"; }
+          root.dataset.phase = useReducedMotion ? "reduced" : state.seconds < .5 ? "awakening" : state.seconds < 1.4 ? "accumulation" : state.seconds < 3.3 ? "greetings" : state.seconds < 4.15 ? "compression" : state.seconds < 4.4 ? "ignition" : "reveal";
+          const progress = state.seconds / duration;
+          root.dataset.progress = String(progress);
+          if (counterRef.current) counterRef.current.textContent = String(Math.round(progress * 100)).padStart(3, "0") + "%";
+          if (progressBarRef.current) progressBarRef.current.style.transform = "scaleX(" + progress + ")";
+        },
+      }, 0);
+      if (useReducedMotion) {
+        timeline.set(".greeting-item:first-child", { autoAlpha: 1 }, 0)
+          .to(root, { opacity: 0, duration: .35 }, .75)
+          .add(() => onRevealStartRef.current(), .65);
+        return;
       }
-
-      // Delicate converging orbital rings
-      ctx.strokeStyle = `rgba(245, 230, 66, ${(0.1 + pct * 0.22) * (1 - state.burst)})`;
-      ctx.lineWidth = 1 * dpr;
-      ctx.beginPath();
-      ctx.arc(cx, cy, Math.max(24 * dpr, 255 * dpr * (0.38 + collapse * 0.62) + burstOut * 0.4), 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.strokeStyle = `rgba(255, 181, 46, ${(0.08 + pct * 0.18) * (1 - state.burst)})`;
-      ctx.beginPath();
-      ctx.arc(cx, cy, Math.max(18 * dpr, 185 * dpr * (0.34 + collapse * 0.66) + burstOut * 0.52), 0, Math.PI * 2);
-      ctx.stroke();
-
-      rafId = requestAnimationFrame(drawParticles);
-    };
-    rafId = requestAnimationFrame(drawParticles);
-
-    const safetyTimer = window.setTimeout(() => dismissNow(), 6800);
-
-    const ctxGsap = gsap.context(() => {
-      const tl = gsap.timeline({
-        onComplete: () => {
-          alive = false;
-          cancelAnimationFrame(rafId);
-          window.clearTimeout(safetyTimer);
-          if (!finishedRef.current) {
-            finishedRef.current = true;
-            onCompleteRef.current();
-            setHidden(true);
-          }
-        },
+      gsap.utils.toArray<HTMLElement>(".greeting-item").forEach((node, index) => {
+        const start = .55 + index * .56;
+        const glyphs = node.querySelectorAll(".g-glyph");
+        timeline.set(node, { autoAlpha: 1 }, start)
+          .fromTo(glyphs, { yPercent: 34, opacity: 0, filter: "blur(4px)" },
+            { yPercent: 0, opacity: 1, filter: "blur(0px)", duration: .18, stagger: .01, ease: "power3.out" }, start)
+          .fromTo(node.querySelector(".g-lang"), { opacity: 0 }, { opacity: 1, duration: .2 }, start + .08)
+          .to(node, { opacity: 0, y: -8, duration: .15, ease: "power2.in" }, start + .4)
+          .set(node, { visibility: "hidden" }, start + .55);
       });
-
-      // Continuous progress counter synced across greetings + finale (~4.2s)
-      tl.to(
-        state,
-        {
-          progress: 100,
-          duration: 4.15,
-          ease: "power2.inOut",
-          onUpdate: () => {
-            const rounded = Math.round(state.progress);
-            if (counterRef.current) {
-              counterRef.current.textContent = `${String(rounded).padStart(3, "0")}%`;
-            }
-            if (progressBarRef.current) {
-              progressBarRef.current.style.transform = `scaleX(${state.progress / 100})`;
-            }
-          },
-        },
-        0
-      );
-
-      // Choreographed multilingual greeting sequence with split, slide, scale, & blur
-      const greetingNodes = gsap.utils.toArray<HTMLElement>(".greeting-item");
-      const slot = 0.64;
-      greetingNodes.forEach((node, idx) => {
-        const start = idx * slot;
-        const glyphs = node.querySelectorAll<HTMLElement>(".g-glyph");
-        const lang = node.querySelector<HTMLElement>(".g-lang");
-        const hold = 0.36;
-
-        tl.set(node, { autoAlpha: 1 }, start)
-          .fromTo(
-            glyphs,
-            { yPercent: 68, scale: 0.9, opacity: 0, filter: "blur(9px)" },
-            {
-              yPercent: 0,
-              scale: 1,
-              opacity: 1,
-              filter: "blur(0px)",
-              duration: 0.24,
-              stagger: 0.018,
-              ease: "power3.out",
-            },
-            start
-          )
-          .fromTo(
-            lang,
-            { y: 8, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.18, ease: "power2.out" },
-            start + 0.05
-          )
-          .to(
-            glyphs,
-            {
-              yPercent: -60,
-              scale: 1.05,
-              opacity: 0,
-              filter: "blur(8px)",
-              duration: 0.18,
-              stagger: 0.012,
-              ease: "power2.in",
-            },
-            start + hold
-          )
-          .to(lang, { opacity: 0, y: -6, duration: 0.15, ease: "power2.in" }, start + hold)
-          .set(node, { autoAlpha: 0 }, start + hold + 0.22);
-      });
-
-      // Cinematic finale reveal of NIKHIL BIJU right after the last greeting
-      const finaleAt = greetingNodes.length * slot + 0.06;
-      tl.to(".loader-progress-wrap", { opacity: 0, y: 12, duration: 0.28, ease: "power2.in" }, finaleAt - 0.1)
-        .set(".loader-finale", { autoAlpha: 1 }, finaleAt)
-        .fromTo(
-          ".loader-finale-char",
-          { yPercent: 108, scale: 0.88, opacity: 0, filter: "blur(12px)" },
-          {
-            yPercent: 0,
-            scale: 1,
-            opacity: 1,
-            filter: "blur(0px)",
-            duration: 0.48,
-            stagger: 0.022,
-            ease: "power4.out",
-          },
-          finaleAt
-        )
-        .fromTo(
-          ".loader-finale-sub",
-          { y: 12, opacity: 0, letterSpacing: "0.4em" },
-          { y: 0, opacity: 1, letterSpacing: "0.26em", duration: 0.38, ease: "power3.out" },
-          finaleAt + 0.2
-        )
-        .to(
-          state,
-          {
-            burst: 1,
-            duration: 0.65,
-            ease: "power3.out",
-          },
-          finaleAt + 0.72
-        )
-        .to(
-          ".loader-finale",
-          {
-            scale: 1.09,
-            opacity: 0,
-            filter: "blur(10px)",
-            duration: 0.34,
-            ease: "power3.in",
-          },
-          finaleAt + 0.74
-        )
-        .to(
-          ".loader-top-chrome, .loader-skip",
-          { opacity: 0, y: -10, duration: 0.24, ease: "power2.in" },
-          finaleAt + 0.68
-        )
-        .add(() => onRevealStartRef.current(), finaleAt + 0.8)
-        .to(".loader-panel-top", { yPercent: -102, duration: 0.68, ease: "power4.inOut" }, finaleAt + 0.82)
-        .to(".loader-panel-bottom", { yPercent: 102, duration: 0.68, ease: "power4.inOut" }, finaleAt + 0.86)
-        .to(".loader-seam", { scaleX: 0, opacity: 0, duration: 0.38, ease: "power2.out" }, finaleAt + 0.84);
+      timeline.set(".loader-finale", { autoAlpha: 1 }, 3.4)
+        .fromTo(".loader-finale-char", { opacity: 0, yPercent: 30, filter: "blur(6px)" },
+          { opacity: 1, yPercent: 0, filter: "blur(0px)", duration: .24, stagger: .012 }, 3.4)
+        .fromTo(".loader-finale-sub", { opacity: 0 }, { opacity: 1, duration: .2 }, 3.55)
+        .to(".loader-finale", { opacity: 0, scale: 1.035, duration: .24 }, 4.2)
+        .to(".loader-top-chrome, .loader-progress-wrap, .loader-skip, .loader-motion-note", { opacity: 0, duration: .18 }, 4.16)
+        .add(() => onRevealStartRef.current(), 4.3)
+        .to(".loader-backdrop", { "--aperture": "120vmax", opacity: 0, duration: .4, ease: "power2.inOut" }, 4.3)
+        .to(".loader-canvas", { opacity: 0, duration: .18 }, 4.52);
     }, root);
-
-    return () => {
-      alive = false;
-      cancelAnimationFrame(rafId);
-      window.removeEventListener("resize", onResize);
+    const stop = () => {
+      if (stopped) return;
+      stopped = true;
+      timeline?.kill();
+      renderer?.dispose();
       window.clearTimeout(safetyTimer);
-      ctxGsap.revert();
+      document.removeEventListener("visibilitychange", onVisibility);
+      reduced.removeEventListener("change", onMotionChange);
     };
-  }, [forcePlay]);
+    stopRef.current = stop;
+    // A tab can become hidden before hydration installs visibilitychange.
+    if (document.hidden) finish();
+    return () => { stop(); context.revert(); };
+  }, [forcePlay, fullMotionPreview]);
 
   if (hidden) return null;
 
@@ -304,10 +152,8 @@ export default function IntroLoader({
     allowSplit ? Array.from(text) : [text];
 
   return (
-    <div ref={rootRef} className="intro-loader" role="status" aria-live="polite" aria-label="Loading portfolio">
-      <div className="loader-panel loader-panel-top" aria-hidden="true" />
-      <div className="loader-panel loader-panel-bottom" aria-hidden="true" />
-      <div className="loader-seam" aria-hidden="true" />
+    <div ref={rootRef} className="intro-loader" role="status" aria-live="polite" aria-label="Portfolio introduction">
+      <div className="loader-backdrop" aria-hidden="true" />
       <canvas ref={canvasRef} className="loader-canvas" aria-hidden="true" />
 
       <div className="loader-core loader-stage">
@@ -347,7 +193,7 @@ export default function IntroLoader({
         {/* Progress track & counter */}
         <div className="loader-progress-wrap">
           <div className="loader-progress-row">
-            <span className="loader-label">INITIALIZING EXPERIENCE</span>
+            <span className="loader-label">PLASMA IGNITION</span>
             <span ref={counterRef} className="loader-counter">000%</span>
           </div>
           <div className="loader-track">
@@ -358,6 +204,7 @@ export default function IntroLoader({
         <button type="button" className="loader-skip" onClick={dismissNow}>
           Skip intro
         </button>
+        <p className="loader-motion-note">Reduced motion enabled · static plasma preview</p>
       </div>
     </div>
   );

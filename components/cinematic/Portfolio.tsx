@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import gsap from "gsap";
 import {
@@ -50,6 +50,13 @@ function Heading({ children }: { children: ReactNode }) {
 const showcaseProjects = PROJECTS.slice(0, 4);
 const archiveProjects = PROJECTS.slice(4);
 
+function subscribeReducedMotion(callback: () => void) {
+  const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+  media.addEventListener("change", callback);
+  return () => media.removeEventListener("change", callback);
+}
+const readReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 export default function Portfolio() {
   const root = useRef<HTMLDivElement>(null);
   const scene = useRef<SceneState>({ progress: 0, focus: 0, paused: false, velocity: 0 });
@@ -60,6 +67,8 @@ export default function Portfolio() {
   const [copied, setCopied] = useState(false);
   const [introKey, setIntroKey] = useState(0);
   const [forceReplay, setForceReplay] = useState(false);
+  const [fullMotionPreview, setFullMotionPreview] = useState(false);
+  const reducedMotion = useSyncExternalStore(subscribeReducedMotion, readReducedMotion, () => false);
   const [introReady, setIntroReady] = useState(false);
   const [introDone, setIntroDone] = useState(false);
   const [project, setProject] = useState<ProjectData | null>(null);
@@ -74,7 +83,8 @@ export default function Portfolio() {
     setIntroDone(true);
   }, []);
 
-  const replayIntro = () => {
+  const replayIntro = (previewFullMotion = false) => {
+    setFullMotionPreview(previewFullMotion);
     setForceReplay(true);
     setIntroReady(false);
     setIntroDone(false);
@@ -195,6 +205,7 @@ export default function Portfolio() {
         <IntroLoader
           key={introKey}
           forcePlay={forceReplay}
+          fullMotionPreview={fullMotionPreview}
           onRevealStart={handleRevealStart}
           onComplete={handleIntroComplete}
         />
@@ -319,9 +330,11 @@ export default function Portfolio() {
             </a>
             <span className="hero-disciplines">AI / DATA / SOFTWARE</span>
             <div className="hero-controls">
-              <button type="button" className="motion-toggle" onClick={replayIntro} aria-label="Replay intro animation">
+              <button type="button" className="motion-toggle" onClick={() => replayIntro(reducedMotion)}
+                aria-label={reducedMotion ? "Preview full intro with motion" : "Replay intro animation"}
+                title={reducedMotion ? "Reduced motion is enabled. Preview the full intro once." : undefined}>
                 <RotateCcw size={13} />
-                <span>Replay intro</span>
+                <span>{reducedMotion ? "Full intro" : "Replay intro"}</span>
               </button>
               <button
                 type="button"

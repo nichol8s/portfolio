@@ -147,7 +147,8 @@ test("all project dialogs, keyboard focus, verified links, and resume", async ({
   // Verify showcase outcomes & direct repo links appear only where verified in projects.ts
   await expect(page.locator(".project-outcome-inline")).toHaveCount(4);
   await expect(page.locator(".project-repo-link")).toHaveCount(4);
-  await expect(page.locator(".archive-repo-link")).toHaveCount(4);
+  // Machining Fault Detection already links to Conditioning-System in the committed data.
+  await expect(page.locator(".archive-repo-link")).toHaveCount(5);
 
   const radiologyRow = page.locator(".archive-row, .art-button").filter({ hasText: /Radiology Report Generation/i }).first();
   await radiologyRow.scrollIntoViewIfNeeded();
