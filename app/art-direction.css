@@ -1113,38 +1113,31 @@ h2 {
 
 .loader-actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 12px;
+  gap: 8px;
 }
 
-.loader-full-btn {
-  display: none;
-  min-height: 44px;
-  padding: 0 18px;
-  border: 1px solid rgba(245, 230, 66, 0.55);
-  border-radius: var(--radius-btn);
-  background: rgba(18, 17, 10, 0.84);
-  color: var(--accent);
-  font: 11px var(--font-mono), monospace;
+.loader-reduce-btn {
+  background: none;
+  border: 0;
+  padding: 4px 8px;
+  color: #9E9D93;
+  font: 10px var(--font-mono), monospace;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  text-decoration: underline;
+  text-decoration-color: rgba(163, 163, 154, 0.35);
+  text-underline-offset: 4px;
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
 }
 
-.loader-full-btn:hover {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #090906;
+.loader-reduce-btn:hover,
+.loader-reduce-btn:focus-visible {
+  color: var(--text);
+  text-decoration-color: var(--accent);
 }
-
-.loader-full-btn:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 5px;
-}
-
-.intro-loader[data-motion="reduced"] .loader-full-btn { display: inline-flex; align-items: center; justify-content: center; }
 .intro-loader .loader-finale-sub {
   padding: 4px 8px;
   border-radius: 4px;

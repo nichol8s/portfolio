@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import gsap from "gsap";
 import {
@@ -19,11 +19,7 @@ import {
 } from "lucide-react";
 import { PROJECTS, EXPERTISE, type ProjectData } from "./projects";
 import { useChoreography, type SceneState } from "./useChoreography";
-import IntroLoader, {
-  MOTION_PREF_KEY,
-  readStoredMotionPref,
-  writeStoredMotionPref,
-} from "./IntroLoader";
+import IntroLoader from "./IntroLoader";
 import EducationTimeline from "./EducationTimeline";
 import NeuralTopology from "./NeuralTopology";
 import ProjectVisual from "./ProjectVisual";
@@ -54,26 +50,6 @@ function Heading({ children }: { children: ReactNode }) {
 const showcaseProjects = PROJECTS.slice(0, 4);
 const archiveProjects = PROJECTS.slice(4);
 
-function subscribeReducedMotion(callback: () => void) {
-  const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-  media.addEventListener("change", callback);
-  return () => media.removeEventListener("change", callback);
-}
-const readReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-function subscribeMotionPref(callback: () => void) {
-  const onStorage = (event: StorageEvent) => {
-    if (!event.key || event.key === MOTION_PREF_KEY) callback();
-  };
-  window.addEventListener("storage", onStorage);
-  window.addEventListener("nb-motion-pref-change", callback);
-  return () => {
-    window.removeEventListener("storage", onStorage);
-    window.removeEventListener("nb-motion-pref-change", callback);
-  };
-}
-const readMotionPrefSnapshot = () => readStoredMotionPref() === "full";
-
 export default function Portfolio() {
   const root = useRef<HTMLDivElement>(null);
   const scene = useRef<SceneState>({ progress: 0, focus: 0, paused: false, velocity: 0 });
@@ -84,10 +60,6 @@ export default function Portfolio() {
   const [copied, setCopied] = useState(false);
   const [introKey, setIntroKey] = useState(0);
   const [forceReplay, setForceReplay] = useState(false);
-  const [fullMotionPreview, setFullMotionPreview] = useState(false);
-  const reducedMotion = useSyncExternalStore(subscribeReducedMotion, readReducedMotion, () => false);
-  const fullMotionOptIn = useSyncExternalStore(subscribeMotionPref, readMotionPrefSnapshot, () => false);
-  const effectiveReduced = reducedMotion && !fullMotionOptIn;
   const [introReady, setIntroReady] = useState(false);
   const [introDone, setIntroDone] = useState(false);
   const [project, setProject] = useState<ProjectData | null>(null);
@@ -102,12 +74,7 @@ export default function Portfolio() {
     setIntroDone(true);
   }, []);
 
-  const replayIntro = (persistFullMotion = false) => {
-    if (persistFullMotion) {
-      writeStoredMotionPref("full");
-      window.dispatchEvent(new Event("nb-motion-pref-change"));
-    }
-    setFullMotionPreview(persistFullMotion || fullMotionOptIn);
+  const replayIntro = () => {
     setForceReplay(true);
     setIntroReady(false);
     setIntroDone(false);
@@ -115,11 +82,11 @@ export default function Portfolio() {
     window.scrollTo({ top: 0, behavior: "instant" });
   };
 
-  const restoreSystemMotion = () => {
-    writeStoredMotionPref(null);
-    window.dispatchEvent(new Event("nb-motion-pref-change"));
-    setFullMotionPreview(false);
-  };
+  const handleReduceMotion = useCallback(() => {
+    scene.current.paused = true;
+    setPaused(true);
+    window.dispatchEvent(new Event("portfolio-scene-change"));
+  }, []);
 
   useChoreography(root, scene, introReady);
 
@@ -234,8 +201,7 @@ export default function Portfolio() {
         <IntroLoader
           key={introKey}
           forcePlay={forceReplay}
-          fullMotionPreview={fullMotionPreview}
-          onRequestFullMotion={() => replayIntro(true)}
+          onReduceMotion={handleReduceMotion}
           onRevealStart={handleRevealStart}
           onComplete={handleIntroComplete}
         />
@@ -360,23 +326,15 @@ export default function Portfolio() {
             </a>
             <span className="hero-disciplines">AI / DATA / SOFTWARE</span>
             <div className="hero-controls">
-              <button type="button" className="motion-toggle" onClick={() => replayIntro(effectiveReduced)}
-                aria-label={effectiveReduced ? "Play full animation" : "Replay intro animation"}
-                title={effectiveReduced ? "System reduced motion is enabled. Play and remember the full intro." : undefined}>
+              <button
+                type="button"
+                className="motion-toggle"
+                onClick={replayIntro}
+                aria-label="Replay intro animation"
+              >
                 <RotateCcw size={13} />
-                <span>{effectiveReduced ? "Play full animation" : "Replay intro"}</span>
+                <span>Replay intro</span>
               </button>
-              {reducedMotion && fullMotionOptIn && (
-                <button
-                  type="button"
-                  className="motion-toggle"
-                  onClick={restoreSystemMotion}
-                  aria-label="Use system motion preference"
-                  title="Restore your operating system reduced-motion setting for the intro."
-                >
-                  <span>System motion</span>
-                </button>
-              )}
               <button
                 type="button"
                 className="motion-toggle"

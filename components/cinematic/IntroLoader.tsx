@@ -12,29 +12,9 @@ const GREETINGS = [
   { text: "こんにちは", lang: "Japanese", split: true },
 ];
 
-export const MOTION_PREF_KEY = "nb-intro-motion-pref";
-
-export function readStoredMotionPref(): "full" | null {
-  try {
-    return window.localStorage.getItem(MOTION_PREF_KEY) === "full" ? "full" : null;
-  } catch {
-    return null;
-  }
-}
-
-export function writeStoredMotionPref(value: "full" | null) {
-  try {
-    if (value === "full") window.localStorage.setItem(MOTION_PREF_KEY, "full");
-    else window.localStorage.removeItem(MOTION_PREF_KEY);
-  } catch {
-    // Ignore storage errors in restricted browsing contexts.
-  }
-}
-
 type IntroLoaderProps = {
   forcePlay?: boolean;
-  fullMotionPreview?: boolean;
-  onRequestFullMotion?: () => void;
+  onReduceMotion?: () => void;
   onRevealStart: () => void;
   onComplete: () => void;
 };
@@ -42,14 +22,13 @@ type IntroLoaderProps = {
 /**
  * Full-screen 4.7s cinematic plasma-yellow opening sequence:
  *  Welcome -> Hola -> Namaste -> നമസ്കാരം -> こんにちは -> NIKHIL BIJU reveal
- *  with smooth split/slide/scale/blur transitions, converging plasma energy
- *  particles, Skip control, Replay support, and seamless transition into the
- *  3D plasma neural network hero.
+ *  Plays automatically on every load regardless of OS reduced-motion setting,
+ *  with Skip intro, unobtrusive Reduce motion, Replay support, and seamless
+ *  transition into the 3D plasma neural network hero.
  */
 export default function IntroLoader({
   forcePlay = false,
-  fullMotionPreview = false,
-  onRequestFullMotion,
+  onReduceMotion,
   onRevealStart,
   onComplete,
 }: IntroLoaderProps) {
@@ -83,17 +62,11 @@ export default function IntroLoader({
     if (!root || !canvas) return;
 
     finishedRef.current = false;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    // Full motion runs automatically for normal-motion visitors, or when the visitor
-    // explicitly opted in via "Play full animation" (persisted locally) or ?intro=full.
-    const storedFull = readStoredMotionPref() === "full";
-    const preview = fullMotionPreview || storedFull || new URLSearchParams(location.search).get("intro") === "full";
-    const useReducedMotion = reduced.matches && !preview;
-    root.dataset.motion = useReducedMotion ? "reduced" : "full";
+    root.dataset.motion = "full";
     let renderer: ReturnType<typeof createPlasmaIgnition> | undefined;
     try {
       renderer = createPlasmaIgnition(canvas);
-      renderer.draw(useReducedMotion ? 2.44 : 0);
+      renderer.draw(0);
       root.dataset.renderer = "canvas";
     } catch { root.dataset.renderer = "unavailable"; }
     const state = { seconds: 0 };
@@ -109,33 +82,23 @@ export default function IntroLoader({
     };
     const safetyTimer = window.setTimeout(finish, 6500);
     const onVisibility = () => { if (document.hidden) finish(); };
-    const onMotionChange = () => {
-      if (reduced.matches && !fullMotionPreview && readStoredMotionPref() !== "full") finish();
-    };
     document.addEventListener("visibilitychange", onVisibility);
-    reduced.addEventListener("change", onMotionChange);
-    const duration = useReducedMotion ? 1.1 : 4.7;
+    const duration = 4.7;
     const context = gsap.context(() => {
       timeline = gsap.timeline({ onComplete: finish });
       timeline.to(state, {
         seconds: duration, duration, ease: "none",
         onUpdate: () => {
           if (stopped) return;
-          try { if (!useReducedMotion) renderer?.draw(state.seconds); }
+          try { renderer?.draw(state.seconds); }
           catch { renderer?.dispose(); renderer = undefined; root.dataset.renderer = "unavailable"; }
-          root.dataset.phase = useReducedMotion ? "reduced" : state.seconds < .5 ? "awakening" : state.seconds < 1.4 ? "accumulation" : state.seconds < 3.3 ? "greetings" : state.seconds < 4.15 ? "compression" : state.seconds < 4.4 ? "ignition" : "reveal";
+          root.dataset.phase = state.seconds < .5 ? "awakening" : state.seconds < 1.4 ? "accumulation" : state.seconds < 3.3 ? "greetings" : state.seconds < 4.15 ? "compression" : state.seconds < 4.4 ? "ignition" : "reveal";
           const progress = state.seconds / duration;
           root.dataset.progress = String(progress);
           if (counterRef.current) counterRef.current.textContent = String(Math.round(progress * 100)).padStart(3, "0") + "%";
           if (progressBarRef.current) progressBarRef.current.style.transform = "scaleX(" + progress + ")";
         },
       }, 0);
-      if (useReducedMotion) {
-        timeline.set(".greeting-item:first-child", { autoAlpha: 1 }, 0)
-          .to(root, { opacity: 0, duration: .35 }, .75)
-          .add(() => onRevealStartRef.current(), .65);
-        return;
-      }
       gsap.utils.toArray<HTMLElement>(".greeting-item").forEach((node, index) => {
         const start = .55 + index * .56;
         const glyphs = node.querySelectorAll(".g-glyph");
@@ -163,13 +126,12 @@ export default function IntroLoader({
       renderer?.dispose();
       window.clearTimeout(safetyTimer);
       document.removeEventListener("visibilitychange", onVisibility);
-      reduced.removeEventListener("change", onMotionChange);
     };
     stopRef.current = stop;
     // A tab can become hidden before hydration installs visibilitychange.
     if (document.hidden) finish();
     return () => { stop(); context.revert(); };
-  }, [forcePlay, fullMotionPreview]);
+  }, [forcePlay]);
 
   if (hidden) return null;
 
@@ -227,21 +189,18 @@ export default function IntroLoader({
         </div>
 
         <div className="loader-actions">
-          <button
-            type="button"
-            className="loader-full-btn"
-            onClick={() => {
-              if (finishedRef.current) return;
-              finishedRef.current = true;
-              stopRef.current();
-              writeStoredMotionPref("full");
-              onRequestFullMotion?.();
-            }}
-          >
-            Play full animation
-          </button>
           <button type="button" className="loader-skip" onClick={dismissNow}>
             Skip intro
+          </button>
+          <button
+            type="button"
+            className="loader-reduce-btn"
+            onClick={() => {
+              onReduceMotion?.();
+              dismissNow();
+            }}
+          >
+            Reduce motion
           </button>
         </div>
       </div>
