@@ -67,39 +67,63 @@ test("52 percent screenshot contains visible field outside the text, not just ca
   expect(litFraction).toBeGreaterThan(.08);
 });
 
-test("reduced motion paints a static field; full motion requires explicit consent", async ({ page }) => {
+test("reduced motion paints a static field with Play full animation control that persists and restores", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 960 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(page.locator(".intro-loader")).toHaveAttribute("data-motion", "reduced");
-  await expect(page.locator(".loader-motion-note")).toBeVisible();
+  await expect(page.locator(".loader-motion-note")).toHaveCount(0);
   await expect(page.locator(".loader-canvas")).toHaveAttribute("data-frames", "1");
   const alpha = await page.locator(".loader-canvas").evaluate((element) => {
     const c = element as HTMLCanvasElement;
     return c.getContext("2d")!.getImageData(c.width / 2, c.height / 2, 1, 1).data[3];
   });
   expect(alpha).toBeGreaterThan(50);
+
+  // Shorter 1.1s reduced-motion intro finishes cleanly and exposes persistent hero control
+  await expect(page.locator(".loader-full-btn")).toBeVisible();
   await expect(page.locator(".intro-loader")).toBeHidden({ timeout: 2500 });
-  await page.getByRole("button", { name: "Preview full intro with motion", exact: true }).click();
+
+  // Clicking "Play full animation" immediately launches full motion and persists it
+  await page.getByRole("button", { name: "Play full animation", exact: true }).click();
   await expect(page.locator(".intro-loader")).toHaveAttribute("data-motion", "full");
   expect(await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches)).toBe(true);
-  await expect.poll(() => page.locator(".loader-canvas").getAttribute("data-frames")).not.toBe("1");
+  await expect.poll(async () => Number(await page.locator(".loader-canvas").getAttribute("data-frames"))).toBeGreaterThan(3);
+
+  // Verify actual canvas pixel change across consecutive animated frames
+  const frameA = await page.locator(".loader-canvas").screenshot();
+  await page.waitForTimeout(350);
+  const frameB = await page.locator(".loader-canvas").screenshot();
+  expect(frameA.equals(frameB)).toBe(false);
+
   await page.getByRole("button", { name: "Skip intro", exact: true }).click();
+  await expect(page.locator(".intro-loader")).toBeHidden();
+
+  // Preference persists across reload even while OS reduced-motion remains enabled
+  await page.reload();
+  await expect(page.locator(".intro-loader")).toHaveAttribute("data-motion", "full");
+  await page.getByRole("button", { name: "Skip intro", exact: true }).click();
+  await expect(page.locator(".intro-loader")).toBeHidden();
+
+  // Restoring system motion preference returns next reload to reduced-motion mode
+  await page.getByRole("button", { name: "Use system motion preference", exact: true }).click();
   await page.reload();
   await expect(page.locator(".intro-loader")).toHaveAttribute("data-motion", "reduced");
+  await expect(page.locator(".intro-loader")).toBeHidden({ timeout: 2500 });
 });
 
 for (const width of [320, 390]) {
-  test(`explicit full-motion preview remains reachable at ${width}px`, async ({ page }) => {
+  test(`explicit Play full animation control remains reachable at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     await expect(page.locator(".intro-loader")).toBeHidden({ timeout: 2500 });
-    const preview = page.getByRole("button", { name: "Preview full intro with motion", exact: true });
-    await expect(preview).toBeInViewport();
-    const bounds = await preview.boundingBox();
-    expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
-    await preview.click();
+    const heroBtn = page.getByRole("button", { name: "Play full animation", exact: true });
+    await expect(heroBtn).toBeInViewport();
+    const bounds = await heroBtn.boundingBox();
+    expect(bounds!.x).toBeGreaterThanOrEqual(0);
+    expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width + 1);
+    await heroBtn.click();
     await expect(page.locator(".intro-loader")).toHaveAttribute("data-motion", "full");
     await page.getByRole("button", { name: "Skip intro", exact: true }).click();
   });
@@ -148,7 +172,7 @@ test("reduced motion, replay, missing canvas and tab interruption recover", asyn
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await expect(page.locator(".intro-loader")).toBeHidden({ timeout: 2500 });
-  await page.getByRole("button", { name: "Preview full intro with motion" }).click();
+  await page.getByRole("button", { name: "Play full animation", exact: true }).click();
   await expect(page.locator(".intro-loader")).toBeVisible();
   await expect(page.locator(".intro-loader")).toHaveAttribute("data-motion", "full");
   await expect(page.locator(".intro-loader")).toBeHidden({ timeout: 7000 });

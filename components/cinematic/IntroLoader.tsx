@@ -12,9 +12,29 @@ const GREETINGS = [
   { text: "こんにちは", lang: "Japanese", split: true },
 ];
 
+export const MOTION_PREF_KEY = "nb-intro-motion-pref";
+
+export function readStoredMotionPref(): "full" | null {
+  try {
+    return window.localStorage.getItem(MOTION_PREF_KEY) === "full" ? "full" : null;
+  } catch {
+    return null;
+  }
+}
+
+export function writeStoredMotionPref(value: "full" | null) {
+  try {
+    if (value === "full") window.localStorage.setItem(MOTION_PREF_KEY, "full");
+    else window.localStorage.removeItem(MOTION_PREF_KEY);
+  } catch {
+    // Ignore storage errors in restricted browsing contexts.
+  }
+}
+
 type IntroLoaderProps = {
   forcePlay?: boolean;
   fullMotionPreview?: boolean;
+  onRequestFullMotion?: () => void;
   onRevealStart: () => void;
   onComplete: () => void;
 };
@@ -29,6 +49,7 @@ type IntroLoaderProps = {
 export default function IntroLoader({
   forcePlay = false,
   fullMotionPreview = false,
+  onRequestFullMotion,
   onRevealStart,
   onComplete,
 }: IntroLoaderProps) {
@@ -63,8 +84,10 @@ export default function IntroLoader({
 
     finishedRef.current = false;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    // Full motion is opt-in: the named preview button or the explicit preview URL.
-    const preview = fullMotionPreview || new URLSearchParams(location.search).get("intro") === "full";
+    // Full motion runs automatically for normal-motion visitors, or when the visitor
+    // explicitly opted in via "Play full animation" (persisted locally) or ?intro=full.
+    const storedFull = readStoredMotionPref() === "full";
+    const preview = fullMotionPreview || storedFull || new URLSearchParams(location.search).get("intro") === "full";
     const useReducedMotion = reduced.matches && !preview;
     root.dataset.motion = useReducedMotion ? "reduced" : "full";
     let renderer: ReturnType<typeof createPlasmaIgnition> | undefined;
@@ -86,7 +109,9 @@ export default function IntroLoader({
     };
     const safetyTimer = window.setTimeout(finish, 6500);
     const onVisibility = () => { if (document.hidden) finish(); };
-    const onMotionChange = () => { if (reduced.matches) finish(); };
+    const onMotionChange = () => {
+      if (reduced.matches && !fullMotionPreview && readStoredMotionPref() !== "full") finish();
+    };
     document.addEventListener("visibilitychange", onVisibility);
     reduced.addEventListener("change", onMotionChange);
     const duration = useReducedMotion ? 1.1 : 4.7;
@@ -126,7 +151,7 @@ export default function IntroLoader({
           { opacity: 1, yPercent: 0, filter: "blur(0px)", duration: .24, stagger: .012 }, 3.4)
         .fromTo(".loader-finale-sub", { opacity: 0 }, { opacity: 1, duration: .2 }, 3.55)
         .to(".loader-finale", { opacity: 0, scale: 1.035, duration: .24 }, 4.2)
-        .to(".loader-top-chrome, .loader-progress-wrap, .loader-skip, .loader-motion-note", { opacity: 0, duration: .18 }, 4.16)
+        .to(".loader-top-chrome, .loader-progress-wrap, .loader-actions", { opacity: 0, duration: .18 }, 4.16)
         .add(() => onRevealStartRef.current(), 4.3)
         .to(".loader-backdrop", { "--aperture": "120vmax", opacity: 0, duration: .4, ease: "power2.inOut" }, 4.3)
         .to(".loader-canvas", { opacity: 0, duration: .18 }, 4.52);
@@ -201,10 +226,24 @@ export default function IntroLoader({
           </div>
         </div>
 
-        <button type="button" className="loader-skip" onClick={dismissNow}>
-          Skip intro
-        </button>
-        <p className="loader-motion-note">Reduced motion enabled · static plasma preview</p>
+        <div className="loader-actions">
+          <button
+            type="button"
+            className="loader-full-btn"
+            onClick={() => {
+              if (finishedRef.current) return;
+              finishedRef.current = true;
+              stopRef.current();
+              writeStoredMotionPref("full");
+              onRequestFullMotion?.();
+            }}
+          >
+            Play full animation
+          </button>
+          <button type="button" className="loader-skip" onClick={dismissNow}>
+            Skip intro
+          </button>
+        </div>
       </div>
     </div>
   );

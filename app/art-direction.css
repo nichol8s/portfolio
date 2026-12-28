@@ -1111,17 +1111,40 @@ h2 {
   -webkit-mask-image: radial-gradient(circle at center, transparent calc(var(--aperture) - 1px), #000 var(--aperture));
 }
 
-.loader-motion-note {
-  display: none;
-  margin: 0;
-  padding: 4px 10px;
-  border-radius: 6px;
-  background: rgba(5, 5, 5, 0.8);
-  color: #CECDC4;
-  font: 10.5px var(--font-mono), monospace;
-  letter-spacing: 0.04em;
+.loader-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
 }
-.intro-loader[data-motion="reduced"] .loader-motion-note { display: block; }
+
+.loader-full-btn {
+  display: none;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid rgba(245, 230, 66, 0.55);
+  border-radius: var(--radius-btn);
+  background: rgba(18, 17, 10, 0.84);
+  color: var(--accent);
+  font: 11px var(--font-mono), monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.loader-full-btn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #090906;
+}
+
+.loader-full-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 5px;
+}
+
+.intro-loader[data-motion="reduced"] .loader-full-btn { display: inline-flex; align-items: center; justify-content: center; }
 .intro-loader .loader-finale-sub {
   padding: 4px 8px;
   border-radius: 4px;
